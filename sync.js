@@ -1,7 +1,7 @@
 // Sinkronisasi DompetCilik <-> Supabase
 // ISI DUA BARIS INI (Supabase > Project Settings > API). Jangan pakai service_role key!
-const SUPABASE_URL = '';
-const SUPABASE_ANON_KEY = '';
+const SUPABASE_URL = 'https://jeeqarlgilvggbbzeryv.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_dQqU7e-NHLmRU6n2wEr4iw_T4xWTZE5';
 
 (function () {
   if (!SUPABASE_URL || !SUPABASE_ANON_KEY) return; // belum diisi: aplikasi tetap jalan lokal
