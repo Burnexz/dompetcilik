@@ -123,6 +123,7 @@
       </div>
       <div class="flex items-center gap-2 shrink-0">
         <span id="role-badge" class="hidden sm:inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium tint-primary border border-[var(--border)]">Mode Anak</span>
+        <button id="btn-atur-pin" type="button" hidden class="px-3 py-2 rounded-xl bg-[var(--card)] border border-[var(--border)] cursor-pointer" aria-label="Pengaturan PIN" title="Ganti PIN">⚙️</button>
         <button id="btn-switch-role" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-[var(--card)] border border-[var(--border)] hover:border-[var(--primary)] transition-colors cursor-pointer">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
           <span id="switch-role-label">Mode Ortu</span>
@@ -409,6 +410,8 @@
           badge.className = 'hidden sm:inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium tint-primary border border-[var(--border)]';
           switchLabel.textContent = 'Mode Ortu';
         }
+
+        document.getElementById('btn-atur-pin').hidden = state.role !== 'parent';
 
         const items = getNavItems();
         const dNav = document.getElementById('desktop-nav');
@@ -949,14 +952,6 @@
           ${renderTarikTunai()}
 
           <section class="p-5 rounded-2xl bg-[var(--card)] border border-[var(--border)] space-y-3">
-            <h3 class="text-sm font-bold">Ganti PIN Mode Ortu</h3>
-            ${[['pin-lama', 'PIN lama'], ['pin-baru', 'PIN baru (4-6 angka)'], ['pin-ulang', 'Ulangi PIN baru']].map(([id, label]) => `
-              <label class="block text-xs">${label}
-                <input id="${id}" type="password" inputmode="numeric" maxlength="6" autocomplete="off" class="w-full mt-1 px-3 py-2.5 rounded-xl bg-[var(--background)] border border-[var(--border)]" /></label>`).join('')}
-            <button type="button" data-action="ganti-pin" class="w-full py-2.5 rounded-xl text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)]">Simpan PIN Baru</button>
-          </section>
-
-          <section class="p-5 rounded-2xl bg-[var(--card)] border border-[var(--border)] space-y-3">
             <h3 class="text-sm font-bold">Persen Uang Tumbuh</h3>
             <label class="block text-xs">Persen bonus (0 sampai 20)
               <input id="tumbuh-persen" type="number" min="0" max="20" step="0.5" value="${state.tumbuh.persen}" class="w-full mt-1 px-3 py-2.5 rounded-xl text-sm bg-[var(--background)] border border-[var(--border)]" /></label>
@@ -1214,6 +1209,37 @@
             const err = document.getElementById('pin-err');
             err.textContent = state.parentPin ? 'PIN salah.' : 'PIN harus 4-6 angka.';
             err.classList.remove('hidden');
+          }
+        });
+      }
+
+      function openPinSettingModal() {
+        if (state.role !== 'parent') return;
+        openModal(`
+          <div class="flex items-center justify-between">
+            <h3 class="text-base font-bold">Ganti PIN Mode Ortu</h3>
+            <button type="button" data-close-modal class="p-1 rounded-lg">${iconSvg('x', 18)}</button>
+          </div>
+          <form id="ganti-pin-form" class="space-y-3">
+            ${[['pin-lama', 'PIN lama'], ['pin-baru', 'PIN baru (4-6 angka)'], ['pin-ulang', 'Ulangi PIN baru']].map(([id, label]) => `
+              <label class="block text-xs">${label}
+                <input id="${id}" type="password" inputmode="numeric" maxlength="6" autocomplete="off" required class="w-full mt-1 px-3 py-2.5 rounded-xl bg-[var(--background)] border border-[var(--border)]" /></label>`).join('')}
+            <button type="submit" class="w-full py-2.5 rounded-xl text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)]">Simpan PIN Baru</button>
+          </form>
+        `);
+        document.getElementById('ganti-pin-form').addEventListener('submit', (e) => {
+          e.preventDefault();
+          try {
+            const nilai = id => document.getElementById(id).value.trim();
+            if (nilai('pin-lama') !== state.parentPin) throw new Error('PIN lama salah');
+            if (!/^\d{4,6}$/.test(nilai('pin-baru'))) throw new Error('PIN baru harus 4-6 angka');
+            if (nilai('pin-baru') !== nilai('pin-ulang')) throw new Error('Ulangan PIN tidak sama');
+            state.parentPin = nilai('pin-baru');
+            saveState();
+            closeModal();
+            showToast('PIN berhasil diganti');
+          } catch (err) {
+            showToast(err.message, 'error');
           }
         });
       }
@@ -1512,6 +1538,8 @@
         const closeBtn = e.target.closest('[data-close-modal]');
         if (closeBtn) { closeModal(); return; }
 
+        if (e.target.closest('#btn-atur-pin')) { openPinSettingModal(); return; }
+
         if (e.target.closest('#btn-switch-role')) {
           if (state.role === 'parent') {
             state.role = 'child';
@@ -1567,17 +1595,6 @@
           else if (act === 'new-goal') openNewGoalModal();
           else if (act === 'tumbuh-simpan') openTransferModal('tabungan', 'investasi');
           else if (act === 'tumbuh-ambil') openTransferModal('investasi', 'tabungan');
-          else if (act === 'ganti-pin') {
-            if (state.role !== 'parent') return;
-            const nilai = id => document.getElementById(id).value.trim();
-            if (nilai('pin-lama') !== state.parentPin) { showToast('PIN lama salah', 'error'); return; }
-            if (!/^\d{4,6}$/.test(nilai('pin-baru'))) { showToast('PIN baru harus 4-6 angka', 'error'); return; }
-            if (nilai('pin-baru') !== nilai('pin-ulang')) { showToast('Ulangan PIN tidak sama', 'error'); return; }
-            state.parentPin = nilai('pin-baru');
-            saveState();
-            renderMain();
-            showToast('PIN berhasil diganti');
-          }
           else if (act === 'save-tumbuh') {
             if (state.role !== 'parent') return;
             const persen = Number(document.getElementById('tumbuh-persen').value);
