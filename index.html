@@ -78,6 +78,13 @@
     body [data-open-pocket="investasi"]{background:#f7f0ff;border-color:#d9bdfb}
     body button[class*="hover:underline"]{box-shadow:none;min-height:0}
     body #header-subtitle{white-space:normal}
+    /* header HP: tombol mode di atas, awan & pengaturan di bawahnya */
+    body header > div:first-child{flex:1}
+    body header > div:last-child{flex-wrap:wrap;justify-content:flex-end;max-width:9.5rem}
+    body #btn-switch-role{order:-1;width:100%;justify-content:center}
+    body header .truncate{white-space:normal;overflow:visible;text-overflow:clip}
+    body #btn-switch-role{white-space:nowrap}
+    @media (max-width:420px){body header > div:first-child > div:first-child{display:none}body header h1{font-size:1.05rem}body header > div:last-child{max-width:9rem}}
     .emoji{display:inline-block;line-height:1}
     @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
   </style>
@@ -400,7 +407,7 @@
         const badge = document.getElementById('role-badge');
         const switchLabel = document.getElementById('switch-role-label');
         if (state.role === 'parent') {
-          sub.textContent = `Dashboard Orang Tua · Pantau dompet ${state.childName}`;
+          sub.textContent = `Orang Tua · ${state.childName}`;
           badge.textContent = 'Mode Orang Tua';
           badge.className = 'hidden sm:inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium tint-warning border border-[var(--border)]';
           switchLabel.textContent = 'Ke Mode Anak';
