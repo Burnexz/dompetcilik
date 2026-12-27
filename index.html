@@ -1,0 +1,1787 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DompetCilik — M-Banking Belajar Mengelola Uang untuk Anak</title>
+  <meta name="description" content="Aplikasi belajar mengelola uang untuk anak dengan konsep m-banking: Uang Jajan, Uang Tabungan, dan Uang Tumbuh, dilengkapi Mode Orang Tua." />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root{--background:#f1f5f9;--foreground:#0f172a;--card:#fff;--border:#e2e8f0;--muted-foreground:#64748b;--primary:#1d4ed8;--primary-foreground:#fff;--success:#15803d;--warning:#b45309;--error:#dc2626;--chart-1:#ea580c;--chart-2:#16a34a;--chart-3:#7c3aed}
+    @media (prefers-color-scheme:dark){:root{--background:#0b1120;--foreground:#e2e8f0;--card:#111c33;--border:#24324d;--muted-foreground:#94a3b8;--primary:#60a5fa;--primary-foreground:#0b1120;--success:#4ade80;--warning:#fbbf24;--error:#f87171;--chart-1:#fb923c;--chart-2:#4ade80;--chart-3:#a78bfa}}
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .tint-jajan { background-color: color-mix(in srgb, var(--chart-1) 14%, transparent); color: var(--chart-1); }
+    .tint-tabungan { background-color: color-mix(in srgb, var(--chart-2) 14%, transparent); color: var(--chart-2); }
+    .tint-investasi { background-color: color-mix(in srgb, var(--chart-3) 14%, transparent); color: var(--chart-3); }
+    .tint-primary { background-color: color-mix(in srgb, var(--primary) 14%, transparent); color: var(--primary); }
+    .tint-success { background-color: color-mix(in srgb, var(--success) 14%, transparent); color: var(--success); }
+    .tint-warning { background-color: color-mix(in srgb, var(--warning) 16%, transparent); color: var(--warning); }
+    .tint-error { background-color: color-mix(in srgb, var(--error) 14%, transparent); color: var(--error); }
+    .bar-jajan { background-color: var(--chart-1); }
+    .bar-tabungan { background-color: var(--chart-2); }
+    .bar-investasi { background-color: var(--chart-3); }
+    .hero-surface {
+      background: linear-gradient(135deg,
+        color-mix(in srgb, var(--primary) 12%, var(--card)) 0%,
+        color-mix(in srgb, var(--chart-2) 10%, var(--card)) 55%,
+        color-mix(in srgb, var(--chart-3) 10%, var(--card)) 100%
+      );
+    }
+    .fade-in {
+      animation: fadeIn 0.2s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    input[type="range"] { cursor: pointer; }
+  </style>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style id="gaya-anak">
+    :root{color-scheme:light;--background:#eef8ff;--foreground:#24305e;--card:#fff;--border:#d5e6ff;--muted-foreground:#5c6b99;--primary:#6a4cf5;--primary-foreground:#fff;--success:#0f8a4b;--warning:#a85b00;--error:#d92d4b;--chart-1:#d9540b;--chart-2:#0c8a57;--chart-3:#8b3fd9}
+    html{font-size:17px}
+    body,button,input,select,textarea{font-family:'Fredoka','Comic Sans MS',system-ui,sans-serif}
+    body{background:radial-gradient(circle at 12% 8%,#fff3b8 0,transparent 30%),radial-gradient(circle at 92% 22%,#ffd9ec 0,transparent 32%),#eef8ff;background-attachment:fixed;min-height:100vh}
+    body .text-xs{font-size:.84rem;line-height:1.35rem}
+    body .text-sm{font-size:.98rem}
+    body .rounded-xl{border-radius:1.1rem}
+    body .rounded-2xl{border-radius:1.6rem}
+    body .border{border-width:2px}
+    body header{background:#fff;border:2px solid var(--border);border-radius:1.6rem;padding:.75rem;box-shadow:0 5px 0 #d5e6ff}
+    body section,body #quiz-form{box-shadow:0 6px 0 rgba(106,76,245,.12)}
+    body .hero-surface{background:linear-gradient(135deg,#ffe27a,#ffb3d1 55%,#b7a6ff);border-color:#fff}
+    body .hero-surface .text-\[var\(--muted-foreground\)\]{color:#2b2250}
+    body .hero-surface .text-\[var\(--success\)\]{color:#05532c}
+    body button:not(:disabled){box-shadow:0 4px 0 rgba(36,48,94,.16);min-height:2.6rem;transition:transform .1s}
+    body button:not(:disabled):active{transform:translateY(3px);box-shadow:0 1px 0 rgba(36,48,94,.16)}
+    body input,body select,body textarea{min-height:2.9rem;font-size:1rem}
+    body #mobile-nav{border-top:2px solid var(--border);border-radius:1.6rem 1.6rem 0 0;padding-bottom:calc(.4rem + env(safe-area-inset-bottom))}
+    body #mobile-nav button{box-shadow:none}
+    body [data-nav][class*="text-[var(--primary)]"].flex-col{background:#ece7ff}
+    body .h-1\.5,body .h-2,body .h-2\.5{height:.9rem}
+    body .tint-jajan{background:#ffe6d1}body .tint-tabungan{background:#d3f7e3}body .tint-investasi{background:#efe0ff}
+    body [data-open-pocket="jajan"]{background:#fff4ea;border-color:#ffc99a}
+    body [data-open-pocket="tabungan"]{background:#ecfdf3;border-color:#a6e9c2}
+    body [data-open-pocket="investasi"]{background:#f7f0ff;border-color:#d9bdfb}
+    body button[class*="hover:underline"]{box-shadow:none;min-height:0}
+    body #header-subtitle{white-space:normal}
+    .emoji{display:inline-block;line-height:1}
+    @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+  </style>
+  <style id="tema-malam">
+    html[data-tema="gelap"]{color-scheme:dark;--background:#141a3a;--foreground:#eef1ff;--card:#202850;--border:#39447a;--muted-foreground:#b4bde6;--primary:#a995ff;--primary-foreground:#171236;--success:#5ee39a;--warning:#ffc857;--error:#ff8095;--chart-1:#ff9d5c;--chart-2:#4ade9b;--chart-3:#c79bff}
+    html[data-tema="gelap"] body{background:radial-gradient(circle at 12% 8%,#3a3570 0,transparent 30%),radial-gradient(circle at 92% 22%,#4a2a5e 0,transparent 32%),#141a3a;background-attachment:fixed}
+    html[data-tema="gelap"] body header{background:var(--card);box-shadow:0 5px 0 #0c1029}
+    html[data-tema="gelap"] body .hero-surface{background:linear-gradient(135deg,#3b3480,#6b2f6e 55%,#2c3f7a);border-color:var(--border)}
+    html[data-tema="gelap"] body .hero-surface .text-\[var\(--muted-foreground\)\]{color:#e3ddff}
+    html[data-tema="gelap"] body .hero-surface .text-\[var\(--success\)\]{color:#8cf5bb}
+    html[data-tema="gelap"] body .tint-jajan{background:#4a2c1f}html[data-tema="gelap"] body .tint-tabungan{background:#173f36}html[data-tema="gelap"] body .tint-investasi{background:#3a2660}
+    html[data-tema="gelap"] body [data-open-pocket="jajan"]{background:#33242c;border-color:#7a4a30}
+    html[data-tema="gelap"] body [data-open-pocket="tabungan"]{background:#172f3d;border-color:#236b52}
+    html[data-tema="gelap"] body [data-open-pocket="investasi"]{background:#2a2056;border-color:#614a99}
+    html[data-tema="gelap"] body [data-nav][class*="text-[var(--primary)]"].flex-col{background:#343c6e}
+    html[data-tema="gelap"] body button:not(:disabled){box-shadow:0 4px 0 rgba(0,0,0,.35)}
+    html[data-tema="gelap"] body #mobile-nav button, html[data-tema="gelap"] body button[class*="hover:underline"]{box-shadow:none}
+  </style>
+  <script>
+    // Terang 06.00-17.59, gelap 18.00-05.59 (jam HP)
+    function aturTema() {
+      try {
+        const jam = new Date().getHours();
+        document.documentElement.dataset.tema = jam >= 6 && jam < 18 ? 'terang' : 'gelap';
+      } catch (e) { console.error(e); }
+    }
+    aturTema();
+    setInterval(aturTema, 60000);
+    document.addEventListener('visibilitychange', aturTema);
+  </script>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased">
+  <div id="app" class="max-w-5xl mx-auto px-4 sm:px-6 pt-4 pb-24 sm:pb-10">
+    <!-- Top Header -->
+    <header class="flex items-center justify-between gap-3 pb-4 border-b border-[var(--border)]">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-xl tint-primary flex items-center justify-center shrink-0 border border-[var(--border)]"><span style="font-size:24px" aria-hidden="true">🐷</span>
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-base sm:text-lg font-bold tracking-tight truncate">DompetCilik</h1>
+          <p id="header-subtitle" class="text-xs text-[var(--muted-foreground)] truncate">Halo, Reiken! Siap atur uangmu hari ini?</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <span id="role-badge" class="hidden sm:inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium tint-primary border border-[var(--border)]">Mode Anak</span>
+        <button id="btn-switch-role" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-[var(--card)] border border-[var(--border)] hover:border-[var(--primary)] transition-colors cursor-pointer">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          <span id="switch-role-label">Mode Ortu</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Desktop Navigation -->
+    <nav id="desktop-nav" class="hidden sm:flex items-center gap-1.5 py-3 border-b border-[var(--border)] overflow-x-auto no-scrollbar" aria-label="Navigasi utama"></nav>
+
+    <!-- Main Dynamic Content -->
+    <main id="main-content" class="pt-5 space-y-5 fade-in"></main>
+  </div>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav id="mobile-nav" class="sm:hidden fixed bottom-0 left-0 right-0 z-30 bg-[var(--card)] border-t border-[var(--border)] px-2 py-1.5 flex items-center justify-around" aria-label="Navigasi bawah"></nav>
+
+  <!-- Modal Backdrop -->
+  <div id="modal-root" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/45">
+    <div id="modal-card" class="w-full sm:max-w-md bg-[var(--card)] text-[var(--foreground)] border border-[var(--border)] rounded-t-2xl sm:rounded-2xl max-h-[90vh] overflow-y-auto p-5 space-y-4"></div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast-root" class="fixed top-4 right-4 z-50 flex flex-col gap-2 pointer-events-none max-w-xs w-full px-2 sm:px-0"></div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'dompetcilik_state_v1';
+
+      const DEFAULT_STATE = {
+        childName: 'Reiken',
+        childLevel: 'Penabung Cilik',
+        hideBalance: false,
+        role: 'child', // 'child' | 'parent'
+        parentPin: '',
+        activeTab: 'beranda', // 'beranda' | 'kantong' | 'misi' | 'riwayat' | 'belajar' (parent: 'ortu_dashboard' | 'ortu_misi' | 'riwayat')
+        activePocket: 'jajan', // 'jajan' | 'tabungan' | 'investasi'
+        pockets: {
+          jajan: 0,
+          tabungan: 0,
+          investasi: 0
+        },
+        weeklyLimit: 60000,
+        weeklySpent: 0,
+        weekKey: '',
+        autoSplit: {
+          amount: 50000,
+          jajan: 50,
+          tabungan: 30,
+          investasi: 20
+        },
+        goals: [
+          { id: 'g1', name: 'Buku Komik Sains', target: 90000, saved: 0, icon: 'book' },
+          { id: 'g2', name: 'Sepeda Baru', target: 600000, saved: 0, icon: 'bike' }
+        ],
+        chores: [
+          { id: 'c1', title: 'Merapikan tempat tidur', reward: 5000, targetPocket: 'tabungan', status: 'todo' },
+          { id: 'c2', title: 'Membaca buku cerita 20 menit', reward: 7500, targetPocket: 'tabungan', status: 'todo' },
+          { id: 'c3', title: 'Membantu menyiram tanaman', reward: 5000, targetPocket: 'jajan', status: 'todo' },
+          { id: 'c4', title: 'Menyisihkan sisa uang jajan', reward: 10000, targetPocket: 'investasi', status: 'todo' }
+        ],
+        quizDone: [],
+        tumbuh: { persen: 2, hari: 7, terakhir: 0, total: 0 },
+        kunci: null, // setoran Uang Tumbuh yang masih terkunci: [{ amount, buka }]
+        tarik: [], // uang tunai yang belum diserahkan orang tua
+        quizTry: {}, // { idSoal: { salah, sampai } }
+        transactions: []
+      };
+
+      const QUIZ_QUESTIONS = [
+        {
+          id: 'q1',
+          question: 'Kalau kamu mendapat uang jajan Rp 20.000, kebiasaan mana yang paling baik?',
+          options: [
+            'Habiskan semua hari ini juga',
+            'Sisihkan sebagian untuk ditabung atau diinvestasikan dulu',
+            'Disembunyikan di bawah bantal tanpa dicatat'
+          ],
+          answer: 1,
+          reward: 5000,
+          explain: 'Benar! Menyisihkan tabungan di awal membantu impianmu tercapai lebih cepat.'
+        },
+        {
+          id: 'q2',
+          question: 'Apa beda utama Uang Tabungan dan Uang Tumbuh?',
+          options: [
+            'Tabungan untuk disimpan aman & tujuan dekat; Uang Tumbuh mendapat bonus kalau sabar disimpan',
+            'Uang Tumbuh tidak boleh dipakai sampai kapan pun',
+            'Keduanya sama persis tanpa perbedaan'
+          ],
+          answer: 0,
+          reward: 5000,
+          explain: 'Tepat! Uang Tumbuh bertambah kalau kamu sabar menyimpannya.'
+        },
+        {
+          id: 'q3',
+          question: 'Apa yang membuat Uang Tumbuh bertambah banyak?',
+          options: [
+            'Sering diambil untuk jajan',
+            'Disimpan lama dan tidak sering diambil',
+            'Disembunyikan tanpa dicatat'
+          ],
+          answer: 1,
+          reward: 5000,
+          explain: 'Keren! Makin lama disimpan, makin banyak tumbuhnya.'
+        }
+      ];
+
+      DEFAULT_STATE.quizzes = QUIZ_QUESTIONS;
+
+      function clone(obj) {
+        return JSON.parse(JSON.stringify(obj));
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return clone(DEFAULT_STATE);
+          const parsed = JSON.parse(raw);
+          const data = Object.assign(clone(DEFAULT_STATE), parsed, { role: 'child', activeTab: 'beranda' });
+          data.quizzes = data.quizzes.map(q => QUIZ_QUESTIONS.find(d => d.id === q.id) || q);
+          return data;
+        } catch (e) {
+          console.error(e);
+          try { localStorage.setItem(STORAGE_KEY + '_rusak', localStorage.getItem(STORAGE_KEY)); } catch (_) {}
+          return clone(DEFAULT_STATE);
+        }
+      }
+
+      function rapikan() {
+        if (state.kunci === null) { state.kunci = []; kunciSetoran(state.pockets.investasi); }
+        if (state.pockets.investasi <= 0) state.tumbuh.terakhir = Date.now();
+        let sisa = state.pockets.tabungan;
+        state.goals.forEach(g => { g.saved = Math.min(g.saved, sisa); sisa -= g.saved; });
+        const d = new Date();
+        d.setDate(d.getDate() - ((d.getDay() + 6) % 7));
+        const minggu = d.toLocaleDateString('en-CA');
+        if (state.weekKey !== minggu) { state.weekKey = minggu; state.weeklySpent = 0; }
+      }
+
+      function saveState() {
+        try {
+          rapikan();
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          window.dispatchEvent(new Event('dompet:simpan'));
+        } catch (e) {
+          console.error(e);
+          showToast('Gagal menyimpan data di HP ini.', 'error');
+        }
+      }
+
+      let state = loadState();
+      let txFilter = 'all';
+      let txSearch = '';
+
+      function fmtRp(num, forceShow) {
+        if (state.hideBalance && !forceShow) return 'Rp ••••••';
+        const abs = Math.round(Math.abs(Number(num) || 0));
+        const str = new Intl.NumberFormat('id-ID').format(abs);
+        return (num < 0 ? '-Rp ' : 'Rp ') + str;
+      }
+
+      function todayLabel() {
+        return new Date().toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
+      }
+
+      const HARI_KUNCI = 7;
+
+      function kunciSetoran(amount) {
+        if (amount > 0) (state.kunci = state.kunci || []).push({ amount, buka: Date.now() + HARI_KUNCI * 86400000 });
+      }
+
+      function terkunci() {
+        state.kunci = (state.kunci || []).filter(k => k.buka > Date.now());
+        return state.kunci.reduce((n, k) => n + k.amount, 0);
+      }
+
+      function bisaDiambil() {
+        return Math.max(0, state.pockets.investasi - terkunci());
+      }
+
+      function tglBuka() {
+        terkunci();
+        if (!state.kunci.length) return '';
+        return new Date(Math.min(...state.kunci.map(k => k.buka))).toLocaleDateString('id-ID', { day: '2-digit', month: 'long' });
+      }
+
+      function prosesTumbuh() {
+        const t = state.tumbuh;
+        const jeda = t.hari * 86400000;
+        if (!t.terakhir || state.pockets.investasi <= 0) { t.terakhir = Date.now(); return 0; }
+        const kali = Math.floor((Date.now() - t.terakhir) / jeda);
+        if (kali < 1) return 0;
+        let bonus = 0;
+        for (let i = 0; i < Math.min(kali, 52); i++) {
+          const b = Math.round(state.pockets.investasi * t.persen / 100);
+          state.pockets.investasi += b;
+          bonus += b;
+        }
+        t.terakhir += kali * jeda;
+        if (bonus > 0) {
+          t.total += bonus;
+          addTx({ title: 'Bonus Uang Tumbuh', type: 'in', pocket: 'investasi', amount: bonus, note: `${t.persen}% tiap ${t.hari} hari` });
+        }
+        return bonus;
+      }
+
+      function totalBalance() {
+        return state.pockets.jajan + state.pockets.tabungan + state.pockets.investasi;
+      }
+
+      function addTx(tx) {
+        state.transactions.unshift({
+          id: 't' + Date.now() + Math.floor(Math.random() * 99),
+          date: todayLabel(),
+          ...tx
+        });
+        if (state.transactions.length > 50) state.transactions.length = 50;
+      }
+
+      function showToast(msg, tone) {
+        const root = document.getElementById('toast-root');
+        const el = document.createElement('div');
+        const toneClass = tone === 'error' ? 'tint-error' : tone === 'warning' ? 'tint-warning' : 'tint-success';
+        el.className = 'pointer-events-auto px-3.5 py-2.5 rounded-xl text-xs font-semibold border border-[var(--border)] bg-[var(--card)] shadow-lg flex items-center gap-2 fade-in';
+        el.innerHTML = `<span class="w-5 h-5 rounded-full flex items-center justify-center shrink-0 ${toneClass}">${tone === 'error' ? '!' : '✓'}</span><span>${escapeHtml(msg)}</span>`;
+        root.appendChild(el);
+        setTimeout(() => {
+          el.style.opacity = '0';
+          el.style.transition = 'opacity 0.25s ease';
+          setTimeout(() => el.remove(), 260);
+        }, 2800);
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function iconSvg(name, size) {
+        const emoji = { home: '🏠', wallet: '👛', piggy: '🐷', trend: '🌱', swap: '🔄', list: '🧾', star: '⭐', book: '📚', bike: '🚲', gift: '🎁', eye: '👀', eyeOff: '🙈', bag: '🍭', shield: '👨‍👩‍👦', plus: '➕', clock: '⏰', arrowUp: '📤', arrowDown: '📥', check: '✅', x: '✖️' };
+        return `<span class="emoji" style="font-size:${Math.round((size || 18) * 1.15)}px" aria-hidden="true">${emoji[name] || '⭐'}</span>`;
+      }
+
+      function pocketMeta(key) {
+        if (key === 'jajan') return { label: 'Uang Jajan', short: 'Jajan', icon: 'bag', tint: 'tint-jajan', bar: 'bar-jajan', desc: 'Belanja harian & camilan' };
+        if (key === 'tabungan') return { label: 'Uang Tabungan', short: 'Tabungan', icon: 'piggy', tint: 'tint-tabungan', bar: 'bar-tabungan', desc: 'Simpanan aman & impian' };
+        return { label: 'Uang Tumbuh', short: 'Tumbuh', icon: 'trend', tint: 'tint-investasi', bar: 'bar-investasi', desc: 'Uang yang bertambah sendiri' };
+      }
+
+      function getNavItems() {
+        if (state.role === 'parent') {
+          return [
+            { id: 'ortu_dashboard', label: 'Uang Saku', icon: 'shield', badge: state.tarik.length },
+            { id: 'ortu_misi', label: 'Misi Anak', icon: 'star', badge: state.chores.filter(c => c.status === 'pending').length },
+            { id: 'ortu_kuis', label: 'Kuis', icon: 'book' },
+            { id: 'riwayat', label: 'Riwayat', icon: 'list' }
+          ];
+        }
+        return [
+          { id: 'beranda', label: 'Beranda', icon: 'home' },
+          { id: 'kantong', label: '3 Kantong', icon: 'wallet' },
+          { id: 'misi', label: 'Misi', icon: 'star', badge: state.chores.filter(c => c.status === 'todo').length },
+          { id: 'riwayat', label: 'Riwayat', icon: 'list' },
+          { id: 'belajar', label: 'Belajar', icon: 'book' }
+        ];
+      }
+
+      function renderHeaderAndNav() {
+        const sub = document.getElementById('header-subtitle');
+        const badge = document.getElementById('role-badge');
+        const switchLabel = document.getElementById('switch-role-label');
+        if (state.role === 'parent') {
+          sub.textContent = `Dashboard Orang Tua · Pantau dompet ${state.childName}`;
+          badge.textContent = 'Mode Orang Tua';
+          badge.className = 'hidden sm:inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium tint-warning border border-[var(--border)]';
+          switchLabel.textContent = 'Ke Mode Anak';
+        } else {
+          sub.textContent = `Halo, ${state.childName}! · ${state.childLevel}`;
+          badge.textContent = 'Mode Anak';
+          badge.className = 'hidden sm:inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium tint-primary border border-[var(--border)]';
+          switchLabel.textContent = 'Mode Ortu';
+        }
+
+        const items = getNavItems();
+        const dNav = document.getElementById('desktop-nav');
+        dNav.innerHTML = items.map(it => {
+          const active = state.activeTab === it.id;
+          return `
+            <button type="button" data-nav="${it.id}" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold transition-colors cursor-pointer shrink-0 ${active ? 'bg-[var(--primary)] text-[var(--primary-foreground)]' : 'text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:bg-[var(--card)]'}">
+              ${iconSvg(it.icon, 15)}
+              <span>${it.label}</span>
+              ${it.badge ? `<span class="px-1.5 py-0.5 rounded-full text-xs leading-none ${active ? 'bg-[var(--background)] text-[var(--foreground)]' : 'tint-warning'}">${it.badge}</span>` : ''}
+            </button>
+          `;
+        }).join('');
+
+        const mNav = document.getElementById('mobile-nav');
+        mNav.innerHTML = items.map(it => {
+          const active = state.activeTab === it.id;
+          return `
+            <button type="button" data-nav="${it.id}" class="relative flex flex-col items-center justify-center gap-1 py-1.5 px-2 rounded-xl min-w-[56px] text-xs font-medium cursor-pointer transition-colors ${active ? 'text-[var(--primary)]' : 'text-[var(--muted-foreground)]'}">
+              ${iconSvg(it.icon, 18)}
+              <span class="truncate">${it.label}</span>
+              ${it.badge ? `<span class="absolute top-1 right-2 w-4 h-4 rounded-full text-xs flex items-center justify-center font-bold bg-[var(--warning)] text-[var(--background)]">${it.badge}</span>` : ''}
+            </button>
+          `;
+        }).join('');
+      }
+
+      // ---- Modal System ----
+      function openModal(html) {
+        const root = document.getElementById('modal-root');
+        const card = document.getElementById('modal-card');
+        card.innerHTML = html;
+        root.classList.remove('hidden');
+      }
+
+      function closeModal() {
+        document.getElementById('modal-root').classList.add('hidden');
+      }
+
+      document.getElementById('modal-root').addEventListener('click', (e) => {
+        if (e.target.id === 'modal-root') closeModal();
+      });
+
+      // ---- Views ----
+      function renderBeranda() {
+        const total = totalBalance();
+        const pJ = total > 0 ? Math.round((state.pockets.jajan / total) * 100) : 0;
+        const pT = total > 0 ? Math.round((state.pockets.tabungan / total) * 100) : 0;
+        const pI = total > 0 ? Math.max(0, 100 - pJ - pT) : 0;
+
+        return `
+          <!-- Hero Total Balance Card -->
+          <section class="hero-surface rounded-2xl border border-[var(--border)] p-5 sm:p-6 space-y-4">
+            <div class="flex items-start justify-between gap-3">
+              <div>
+                <p class="text-xs font-medium text-[var(--muted-foreground)]">Total Uang ${escapeHtml(state.childName)}</p>
+                <div class="flex items-center gap-2.5 mt-1">
+                  <span class="text-2xl sm:text-3xl font-extrabold tracking-tight tabular-nums">${fmtRp(total)}</span>
+                  <button type="button" id="btn-toggle-hide" class="p-1.5 rounded-lg hover:bg-[var(--card)] border border-transparent hover:border-[var(--border)] text-[var(--muted-foreground)] cursor-pointer" aria-label="Sembunyikan atau tampilkan saldo">
+                    ${iconSvg(state.hideBalance ? 'eyeOff' : 'eye', 18)}
+                  </button>
+                </div>
+                <p class="text-xs text-[var(--muted-foreground)] mt-1">Total bonus Uang Tumbuh: <span class="font-semibold tabular-nums text-[var(--success)]">+${fmtRp(state.tumbuh.total)}</span></p>
+              </div>
+              <button type="button" data-action="quick-transfer" class="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer hover:opacity-90">
+                ${iconSvg('swap', 14)}
+                Pindah Antar Kantong
+              </button>
+            </div>
+
+            <!-- Allocation Bar -->
+            <div class="space-y-2">
+              <div class="h-2.5 w-full rounded-full overflow-hidden flex bg-[var(--background)] border border-[var(--border)]">
+                <div class="bar-jajan h-full transition-all" style="width:${pJ}%"></div>
+                <div class="bar-tabungan h-full transition-all" style="width:${pT}%"></div>
+                <div class="bar-investasi h-full transition-all" style="width:${pI}%"></div>
+              </div>
+              <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[var(--muted-foreground)]">
+                <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bar-jajan"></span>Jajan ${pJ}%</span>
+                <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bar-tabungan"></span>Tabungan ${pT}%</span>
+                <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bar-investasi"></span>Tumbuh ${pI}%</span>
+              </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-1">
+              <button type="button" data-action="spend" class="flex items-center gap-2.5 p-3 rounded-xl bg-[var(--card)] border border-[var(--border)] hover:border-[var(--primary)] transition-colors cursor-pointer text-left">
+                <span class="w-8 h-8 rounded-lg tint-jajan flex items-center justify-center shrink-0">${iconSvg('bag', 16)}</span>
+                <span class="text-xs font-semibold leading-tight">Catat Jajan</span>
+              </button>
+              <button type="button" data-action="quick-save" class="flex items-center gap-2.5 p-3 rounded-xl bg-[var(--card)] border border-[var(--border)] hover:border-[var(--primary)] transition-colors cursor-pointer text-left">
+                <span class="w-8 h-8 rounded-lg tint-tabungan flex items-center justify-center shrink-0">${iconSvg('piggy', 16)}</span>
+                <span class="text-xs font-semibold leading-tight">Isi Tabungan</span>
+              </button>
+              <button type="button" data-action="open-invest-tab" class="flex items-center gap-2.5 p-3 rounded-xl bg-[var(--card)] border border-[var(--border)] hover:border-[var(--primary)] transition-colors cursor-pointer text-left">
+                <span class="w-8 h-8 rounded-lg tint-investasi flex items-center justify-center shrink-0">${iconSvg('trend', 16)}</span>
+                <span class="text-xs font-semibold leading-tight">Uang Tumbuh</span>
+              </button>
+              <button type="button" data-action="quick-transfer" class="flex items-center gap-2.5 p-3 rounded-xl bg-[var(--card)] border border-[var(--border)] hover:border-[var(--primary)] transition-colors cursor-pointer text-left">
+                <span class="w-8 h-8 rounded-lg tint-primary flex items-center justify-center shrink-0">${iconSvg('swap', 16)}</span>
+                <span class="text-xs font-semibold leading-tight">Pindah Dana</span>
+              </button>
+            </div>
+          </section>
+
+          <!-- 3 Main Pockets -->
+          <section class="space-y-3">
+            <div class="flex items-center justify-between">
+              <h2 class="text-sm font-bold">3 Kantong Utama</h2>
+              <button type="button" data-nav="kantong" class="text-xs font-semibold text-[var(--primary)] cursor-pointer hover:underline">Kelola semua</button>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              ${['jajan', 'tabungan', 'investasi'].map(key => {
+                const m = pocketMeta(key);
+                const val = state.pockets[key];
+                let subInfo = '';
+                if (key === 'jajan') {
+                  const pct = Math.min(100, Math.round((state.weeklySpent / Math.max(1, state.weeklyLimit)) * 100));
+                  subInfo = `<div class="mt-3 space-y-1">
+                    <div class="flex justify-between text-xs text-[var(--muted-foreground)]"><span>Terpakai minggu ini</span><span class="tabular-nums">${pct}%</span></div>
+                    <div class="h-1.5 rounded-full bg-[var(--background)] overflow-hidden"><div class="bar-jajan h-full" style="width:${pct}%"></div></div>
+                  </div>`;
+                } else if (key === 'tabungan') {
+                  const g = state.goals[0];
+                  const pct = g ? Math.min(100, Math.round((g.saved / Math.max(1, g.target)) * 100)) : 0;
+                  subInfo = `<div class="mt-3 space-y-1">
+                    <div class="flex justify-between text-xs text-[var(--muted-foreground)]"><span class="truncate pr-2">${g ? escapeHtml(g.name) : 'Belum ada target'}</span><span class="tabular-nums">${pct}%</span></div>
+                    <div class="h-1.5 rounded-full bg-[var(--background)] overflow-hidden"><div class="bar-tabungan h-full" style="width:${pct}%"></div></div>
+                  </div>`;
+                } else {
+                  subInfo = `<div class="mt-3 flex items-center justify-between text-xs">
+                    <span class="text-[var(--muted-foreground)]">Tumbuh tiap ${state.tumbuh.hari} hari</span>
+                    <span class="font-semibold text-[var(--success)]">+${state.tumbuh.persen}%</span>
+                  </div>`;
+                }
+                return `
+                  <button type="button" data-open-pocket="${key}" class="text-left p-4 rounded-2xl bg-[var(--card)] border border-[var(--border)] hover:border-[var(--primary)] transition-colors cursor-pointer">
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="w-9 h-9 rounded-xl ${m.tint} flex items-center justify-center shrink-0">${iconSvg(m.icon, 18)}</span>
+                      <span class="text-xs font-medium text-[var(--muted-foreground)]">Lihat →</span>
+                    </div>
+                    <p class="text-xs font-medium text-[var(--muted-foreground)] mt-3">${m.label}</p>
+                    <p class="text-lg font-bold tabular-nums mt-0.5">${fmtRp(val)}</p>
+                    <p class="text-xs text-[var(--muted-foreground)] mt-0.5">${m.desc}</p>
+                    ${subInfo}
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </section>
+
+          <!-- Recent Transactions & Mini Mission Preview -->
+          <div class="grid grid-cols-1 lg:grid-cols-5 gap-4">
+            <section class="lg:col-span-3 p-4 rounded-2xl bg-[var(--card)] border border-[var(--border)] space-y-3">
+              <div class="flex items-center justify-between">
+                <h2 class="text-sm font-bold">Aktivitas Terakhir</h2>
+                <button type="button" data-nav="riwayat" class="text-xs font-semibold text-[var(--primary)] cursor-pointer hover:underline">Semua</button>
+              </div>
+              <div class="divide-y divide-[var(--border)]">
+                ${state.transactions.slice(0, 4).map(renderTxRow).join('')}
+              </div>
+            </section>
+
+            <section class="lg:col-span-2 p-4 rounded-2xl bg-[var(--card)] border border-[var(--border)] space-y-3">
+              <div class="flex items-center justify-between">
+                <h2 class="text-sm font-bold">Misi Hari Ini</h2>
+                <button type="button" data-nav="misi" class="text-xs font-semibold text-[var(--primary)] cursor-pointer hover:underline">Buka</button>
+              </div>
+              <div class="space-y-2.5">
+                ${state.chores.slice(0, 3).map(c => `
+                  <div class="p-3 rounded-xl bg-[var(--background)] border border-[var(--border)] flex items-center justify-between gap-2">
+                    <div class="min-w-0">
+                      <p class="text-xs font-semibold truncate">${escapeHtml(c.title)}</p>
+                      <p class="text-xs text-[var(--muted-foreground)] mt-0.5">+${fmtRp(c.reward, true)} → ${pocketMeta(c.targetPocket).short}</p>
+                    </div>
+                    ${renderChoreStatusPill(c.status)}
+                  </div>
+                `).join('')}
+              </div>
+            </section>
+          </div>
+        `;
+      }
+
+      function renderTxRow(tx) {
+        const isIn = tx.type === 'in';
+        const isOut = tx.type === 'out';
+        const icon = isIn ? 'arrowDown' : isOut ? 'arrowUp' : 'swap';
+        const tint = isIn ? 'tint-success' : isOut ? 'tint-error' : 'tint-primary';
+        const sign = isIn ? '+' : isOut ? '-' : '';
+        const amountCls = isIn ? 'text-[var(--success)]' : isOut ? 'text-[var(--error)]' : 'text-[var(--foreground)]';
+        return `
+          <div class="py-2.5 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+              <span class="w-8 h-8 rounded-lg ${tint} flex items-center justify-center shrink-0">${iconSvg(icon, 15)}</span>
+              <div class="min-w-0">
+                <p class="text-xs font-semibold truncate">${escapeHtml(tx.title)}</p>
+                <p class="text-xs text-[var(--muted-foreground)] truncate">${escapeHtml(tx.date)} · ${escapeHtml(tx.note || '')}</p>
+              </div>
+            </div>
+            <span class="text-xs font-bold tabular-nums shrink-0 ${amountCls}">${sign}${fmtRp(tx.amount, true)}</span>
+          </div>
+        `;
+      }
+
+      function renderChoreStatusPill(status) {
+        if (status === 'approved') return `<span class="px-2 py-1 rounded-full text-xs font-semibold tint-success shrink-0">Selesai</span>`;
+        if (status === 'pending') return `<span class="px-2 py-1 rounded-full text-xs font-semibold tint-warning shrink-0">Menunggu</span>`;
+        return `<span class="px-2 py-1 rounded-full text-xs font-semibold tint-primary shrink-0">Aktif</span>`;
+      }
+
+      function renderKantong() {
+        const p = state.activePocket;
+        const tabBtn = (key) => {
+          const m = pocketMeta(key);
+          const active = p === key;
+          return `
+            <button type="button" data-select-pocket="${key}" class="flex-1 min-w-[110px] py-2.5 px-3 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer transition-colors border ${active ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-transparent' : 'bg-[var(--card)] text-[var(--muted-foreground)] border-[var(--border)] hover:text-[var(--foreground)]'}">
+              ${iconSvg(m.icon, 14)}
+              <span>${m.label}</span>
+            </button>
+          `;
+        };
+
+        let body = '';
+        if (p === 'jajan') {
+          const remainingBudget = Math.max(0, state.weeklyLimit - state.weeklySpent);
+          const pct = Math.min(100, Math.round((state.weeklySpent / Math.max(1, state.weeklyLimit)) * 100));
+          body = `
+            <div class="grid grid-cols-1 gap-4">
+              <div class="p-5 rounded-2xl bg-[var(--card)] border border-[var(--border)] space-y-4">
+                <div class="flex items-center justify-between">
+                  <div>
+                    <p class="text-xs text-[var(--muted-foreground)]">Saldo Uang Jajan</p>
+                    <p class="text-2xl font-extrabold tabular-nums mt-0.5">${fmtRp(state.pockets.jajan)}</p>
+                  </div>
+                  <span class="w-11 h-11 rounded-xl tint-jajan flex items-center justify-center">${iconSvg('bag', 22)}</span>
+                </div>
+                <div class="p-3.5 rounded-xl bg-[var(--background)] border border-[var(--border)] space-y-2">
+                  <div class="flex justify-between text-xs">
+                    <span class="text-[var(--muted-foreground)]">Batas jajan mingguan</span>
+                    <span class="font-semibold tabular-nums">${fmtRp(state.weeklySpent, true)} / ${fmtRp(state.weeklyLimit, true)}</span>
+                  </div>
+                  <div class="h-2 rounded-full bg-[var(--card)] overflow-hidden border border-[var(--border)]">
+                    <div class="${pct >= 90 ? 'bg-[var(--error)]' : 'bar-jajan'} h-full transition-all" style="width:${pct}%"></div>
+                  </div>
+                  <p class="text-xs text-[var(--muted-foreground)]">Sisa jatah minggu ini: <strong class="text-[var(--foreground)] tabular-nums">${fmtRp(remainingBudget, true)}</strong></p>
+                </div>
+                <div class="flex gap-2">
+                  <button type="button" data-action="spend" class="flex-1 py-2.5 px-3 rounded-xl text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer hover:opacity-90">Catat Jajan Sendiri</button>
+                  <button type="button" data-action="quick-transfer" class="py-2.5 px-3 rounded-xl text-xs font-semibold bg-[var(--background)] border border-[var(--border)] hover:border-[var(--primary)] cursor-pointer">Pindah Dana</button>
+                </div>
+              </div>
+            </div>
+          `;
+        } else if (p === 'tabungan') {
+          const totalGoalSaved = state.goals.reduce((s, g) => s + g.saved, 0);
+          const freeSaving = Math.max(0, state.pockets.tabungan - totalGoalSaved);
+          body = `
+            <div class="p-5 rounded-2xl bg-[var(--card)] border border-[var(--border)] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div class="flex items-center gap-3">
+                <span class="w-11 h-11 rounded-xl tint-tabungan flex items-center justify-center shrink-0">${iconSvg('piggy', 22)}</span>
+                <div>
+                  <p class="text-xs text-[var(--muted-foreground)]">Total Uang Tabungan</p>
+                  <p class="text-2xl font-extrabold tabular-nums">${fmtRp(state.pockets.tabungan)}</p>
+                  <p class="text-xs text-[var(--muted-foreground)]">Dana bebas belum dialokasikan ke target: <strong class="text-[var(--foreground)] tabular-nums">${fmtRp(freeSaving, true)}</strong></p>
+                </div>
+              </div>
+              <div class="flex gap-2">
+                <button type="button" data-action="quick-save" class="py-2.5 px-3.5 rounded-xl text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer hover:opacity-90">+ Nabung Sekarang</button>
+                <button type="button" data-action="new-goal" class="py-2.5 px-3.5 rounded-xl text-xs font-semibold bg-[var(--background)] border border-[var(--border)] hover:border-[var(--primary)] cursor-pointer">+ Target Baru</button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              ${state.goals.map(g => {
+                const pct = Math.min(100, Math.round((g.saved / Math.max(1, g.target)) * 100));
+                const done = pct >= 100;
+                return `
+                  <div class="p-4 rounded-2xl bg-[var(--card)] border border-[var(--border)] space-y-3">
+                    <div class="flex items-start justify-between gap-2">
+                      <div class="flex items-center gap-2.5 min-w-0">
+                        <span class="w-9 h-9 rounded-xl ${done ? 'tint-success' : 'tint-tabungan'} flex items-center justify-center shrink-0">${iconSvg(g.icon || 'gift', 18)}</span>
+                        <div class="min-w-0">
+                          <h3 class="text-sm font-bold truncate">${escapeHtml(g.name)}</h3>
+                          <p class="text-xs text-[var(--muted-foreground)] tabular-nums">Target ${fmtRp(g.target, true)}</p>
+                        </div>
+                      </div>
+                      <span class="px-2 py-0.5 rounded-full text-xs font-bold tabular-nums ${done ? 'tint-success' : 'tint-tabungan'}">${pct}%</span>
+                    </div>
+                    <div class="space-y-1.5">
+                      <div class="h-2.5 rounded-full bg-[var(--background)] border border-[var(--border)] overflow-hidden">
+                        <div class="${done ? 'bg-[var(--success)]' : 'bar-tabungan'} h-full transition-all" style="width:${pct}%"></div>
+                      </div>
+                      <div class="flex justify-between text-xs text-[var(--muted-foreground)] tabular-nums">
+                        <span>Terkumpul ${fmtRp(g.saved, true)}</span>
+                        <span>${done ? 'Target tercapai!' : 'Kurang ' + fmtRp(g.target - g.saved, true)}</span>
+                      </div>
+                    </div>
+                    <div class="flex gap-2">
+                      <button type="button" data-topup-goal="${g.id}" ${done ? 'disabled' : ''} class="flex-1 py-2 rounded-xl text-xs font-semibold cursor-pointer ${done ? 'bg-[var(--background)] text-[var(--muted-foreground)] cursor-not-allowed' : 'tint-tabungan border border-[var(--border)] hover:border-[var(--primary)]'}">
+                        ${done ? 'Sudah Tercapai' : 'Tambah ke Target'}
+                      </button>
+                      <button type="button" data-delete-goal="${g.id}" class="py-2 px-3 rounded-xl text-xs font-semibold text-[var(--muted-foreground)] bg-[var(--background)] border border-[var(--border)] hover:text-[var(--error)] cursor-pointer" aria-label="Hapus target">Hapus</button>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          `;
+        } else {
+          const t = state.tumbuh;
+          const bal = state.pockets.investasi;
+          const berikut = new Date(t.terakhir + t.hari * 86400000).toLocaleDateString('id-ID', { day: '2-digit', month: 'long' });
+          body = `
+            <div class="p-5 rounded-2xl bg-[var(--card)] border border-[var(--border)] space-y-3">
+              <p class="text-xs text-[var(--muted-foreground)]">Saldo Uang Tumbuh</p>
+              <p class="text-2xl font-extrabold tabular-nums">${fmtRp(bal)}</p>
+              <p class="text-sm">Bertambah <strong class="text-[var(--success)]">${t.persen}%</strong> setiap ${t.hari} hari.</p>
+              <p class="text-xs text-[var(--muted-foreground)]">${bal > 0 ? `Bonus berikutnya ${berikut}: sekitar +${fmtRp(Math.round(bal * t.persen / 100))}` : 'Simpan uang dulu supaya bisa tumbuh.'}</p>
+              <div class="text-xs p-3 rounded-xl bg-[var(--background)] border border-[var(--border)] space-y-1">
+                <p>Bisa diambil: <strong class="tabular-nums">${fmtRp(bisaDiambil())}</strong></p>
+                ${terkunci() > 0 ? `<p>Terkunci: <strong class="tabular-nums">${fmtRp(Math.min(terkunci(), bal))}</strong>, mulai terbuka ${tglBuka()}</p>` : ''}
+                <p class="text-[var(--muted-foreground)]">Uang yang disimpan baru bisa diambil setelah 7 hari.</p>
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <button type="button" data-action="tumbuh-simpan" class="py-2.5 rounded-xl text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)]">Simpan</button>
+                <button type="button" data-action="tumbuh-ambil" class="py-2.5 rounded-xl text-xs font-semibold bg-[var(--background)] border border-[var(--border)]">Ambil</button>
+              </div>
+            </div>`;
+        }
+
+        return `
+          <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
+            ${tabBtn('jajan')}
+            ${tabBtn('tabungan')}
+            ${tabBtn('investasi')}
+          </div>
+          ${body}
+        `;
+      }
+
+      function renderMisi() {
+        const todo = state.chores.filter(c => c.status === 'todo');
+        const pending = state.chores.filter(c => c.status === 'pending');
+        const approved = state.chores.filter(c => c.status === 'approved');
+        return `
+          <div class="p-4 sm:p-5 rounded-2xl bg-[var(--card)] border border-[var(--border)] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 class="text-base font-bold">Misi & Uang Saku Tambahan</h2>
+              <p class="text-xs text-[var(--muted-foreground)] mt-0.5">Selesaikan tugas baik untuk dapat hadiah uang! Setelah selesai, Ayah/Ibu akan menyetujui di Mode Orang Tua.</p>
+            </div>
+            <div class="flex gap-2 shrink-0">
+              <span class="px-3 py-1.5 rounded-xl text-xs font-semibold tint-primary">Aktif: ${todo.length}</span>
+              <span class="px-3 py-1.5 rounded-xl text-xs font-semibold tint-warning">Menunggu: ${pending.length}</span>
+            </div>
+          </div>
+
+          <div class="space-y-3">
+            ${state.chores.map(c => {
+              const m = pocketMeta(c.targetPocket);
+              return `
+                <div class="p-4 rounded-2xl bg-[var(--card)] border border-[var(--border)] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div class="flex items-center gap-3 min-w-0">
+                    <span class="w-10 h-10 rounded-xl ${m.tint} flex items-center justify-center shrink-0">${iconSvg('star', 18)}</span>
+                    <div class="min-w-0">
+                      <p class="text-sm font-bold">${escapeHtml(c.title)}</p>
+                      <p class="text-xs text-[var(--muted-foreground)] mt-0.5">Hadiah <strong class="text-[var(--foreground)] tabular-nums">${fmtRp(c.reward, true)}</strong> → masuk ke ${m.label}</p>
+                    </div>
+                  </div>
+                  <div class="flex items-center gap-2 shrink-0">
+                    ${c.status === 'todo'
+                      ? `<button type="button" data-complete-chore="${c.id}" class="py-2 px-3.5 rounded-xl text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer hover:opacity-90">Tandai Selesai</button>`
+                      : renderChoreStatusPill(c.status)}
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+          ${approved.length ? `<p class="text-xs text-[var(--muted-foreground)] text-center">Hebat! ${approved.length} misi sudah disetujui dan hadiahnya masuk ke kantongmu.</p>` : ''}
+        `;
+      }
+
+      function renderRiwayat() {
+        const filtered = state.transactions.filter(t => {
+          const matchPocket = txFilter === 'all' || t.pocket === txFilter || t.pocket === 'all';
+          const q = txSearch.trim().toLowerCase();
+          const matchQ = !q || t.title.toLowerCase().includes(q) || (t.note || '').toLowerCase().includes(q);
+          return matchPocket && matchQ;
+        });
+
+        return `
+          <div class="p-4 sm:p-5 rounded-2xl bg-[var(--card)] border border-[var(--border)] space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <h2 class="text-base font-bold">Riwayat Mutasi</h2>
+              <input id="tx-search" type="search" value="${escapeHtml(txSearch)}" placeholder="Cari transaksi..." class="w-full sm:w-56 px-3 py-2 rounded-xl text-xs bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)] outline-none focus:border-[var(--primary)]" />
+            </div>
+            <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1">
+              ${[
+                { id: 'all', label: 'Semua' },
+                { id: 'jajan', label: 'Uang Jajan' },
+                { id: 'tabungan', label: 'Uang Tabungan' },
+                { id: 'investasi', label: 'Uang Tumbuh' }
+              ].map(f => `
+                <button type="button" data-tx-filter="${f.id}" class="px-3 py-1.5 rounded-full text-xs font-semibold cursor-pointer shrink-0 border transition-colors ${txFilter === f.id ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-transparent' : 'bg-[var(--background)] text-[var(--muted-foreground)] border-[var(--border)]'}">${f.label}</button>
+              `).join('')}
+            </div>
+            <div class="divide-y divide-[var(--border)]">
+              ${filtered.length ? filtered.map(renderTxRow).join('') : `<p class="py-8 text-center text-xs text-[var(--muted-foreground)]">Belum ada transaksi yang cocok.</p>`}
+            </div>
+          </div>
+        `;
+      }
+
+      const JEDA_KUIS = 24 * 60 * 60 * 1000;
+
+      function statusKuis(id) {
+        const t = state.quizTry[id] || { salah: 0, sampai: 0 };
+        if (t.sampai && Date.now() >= t.sampai) {
+          delete state.quizTry[id];
+          return { salah: 0, sampai: 0 };
+        }
+        return t;
+      }
+
+      function sisaWaktu(sampai) {
+        const menit = Math.ceil((sampai - Date.now()) / 60000);
+        return `${Math.floor(menit / 60)} jam ${menit % 60} menit`;
+      }
+
+      function renderBelajar() {
+        const cards = [
+          {
+            title: 'Aturan 50 / 30 / 20 Versi Anak',
+            tint: 'tint-jajan',
+            icon: 'wallet',
+            text: 'Saat dapat uang saku, bagi menjadi 3: 50% untuk Uang Jajan, 30% untuk Uang Tabungan impian, dan 20% untuk Uang Tumbuh.'
+          },
+          {
+            title: 'Kebutuhan vs Keinginan',
+            tint: 'tint-tabungan',
+            icon: 'piggy',
+            text: 'Alat tulis dan bekal sekolah adalah kebutuhan. Mainan baru atau stiker adalah keinginan. Penuhi kebutuhan dulu sebelum keinginan!'
+          },
+          {
+            title: 'Kenapa Uang Tumbuh Butuh Sabar?',
+            tint: 'tint-investasi',
+            icon: 'trend',
+            text: 'Seperti menanam pohon buah: hari ini tidak langsung berbuah. Kalau dirawat rutin setiap bulan, hasilnya bisa jauh lebih besar!'
+          }
+        ];
+
+        return `
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5">
+            ${cards.map(c => `
+              <div class="p-4 rounded-2xl bg-[var(--card)] border border-[var(--border)] space-y-2.5">
+                <span class="w-9 h-9 rounded-xl ${c.tint} flex items-center justify-center">${iconSvg(c.icon, 18)}</span>
+                <h3 class="text-sm font-bold">${c.title}</h3>
+                <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">${c.text}</p>
+              </div>
+            `).join('')}
+          </div>
+
+          <section class="p-5 rounded-2xl bg-[var(--card)] border border-[var(--border)] space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 class="text-base font-bold">Kuis Uang Cilik</h2>
+                <p class="text-xs text-[var(--muted-foreground)]">Jawab benar untuk dapat bonus ke Uang Tabungan!</p>
+              </div>
+              <span class="px-3 py-1 rounded-full text-xs font-semibold tint-success">${state.quizzes.filter(q => state.quizDone.includes(q.id)).length} / ${state.quizzes.length} Selesai</span>
+            </div>
+
+            <div class="space-y-3">
+              ${state.quizzes.map((q, idx) => {
+                const done = state.quizDone.includes(q.id);
+                const coba = statusKuis(q.id);
+                const terkunci = !done && coba.sampai > 0;
+                return `
+                  <div class="p-4 rounded-xl bg-[var(--background)] border border-[var(--border)] space-y-2.5">
+                    <div class="flex items-start justify-between gap-2">
+                      <p class="text-xs font-bold leading-snug">${idx + 1}. ${escapeHtml(q.question)}</p>
+                      ${done ? `<span class="px-2 py-0.5 rounded-full text-xs font-semibold tint-success shrink-0">+${fmtRp(q.reward, true)}</span>` : ''}
+                    </div>
+                    <div class="space-y-1.5">
+                      ${q.options.map((opt, oi) => `
+                        <button type="button" ${done || terkunci ? 'disabled' : ''} data-quiz-id="${q.id}" data-quiz-opt="${oi}" class="w-full text-left px-3 py-2 rounded-lg text-xs border transition-colors ${done && oi === q.answer ? 'tint-success border-[var(--success)] font-semibold' : 'bg-[var(--card)] border-[var(--border)] ' + (done || terkunci ? 'opacity-65 cursor-default' : 'hover:border-[var(--primary)] cursor-pointer')}">
+                          ${escapeHtml(opt)}
+                        </button>
+                      `).join('')}
+                    </div>
+                    ${done ? `<p class="text-xs text-[var(--success)] font-medium">${escapeHtml(q.explain)}</p>` : ''}
+                    ${terkunci ? `<p class="text-xs text-[var(--error)] font-medium">Sudah 2 kali salah. Coba lagi dalam ${sisaWaktu(coba.sampai)}.</p>` : ''}
+                    ${!done && !terkunci && coba.salah === 1 ? `<p class="text-xs text-[var(--warning)] font-medium">Tinggal 1 kesempatan lagi.</p>` : ''}
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </section>
+        `;
+      }
+
+      // ---- Parent Views ----
+      function renderTarikTunai() {
+        const total = state.tarik.reduce((n, t) => n + t.amount, 0);
+        return `
+          <section class="p-5 rounded-2xl bg-[var(--card)] border border-[var(--border)] space-y-3">
+            <div>
+              <p class="text-xs text-[var(--muted-foreground)]">Saldo Tarik Tunai (belum diserahkan)</p>
+              <p class="text-2xl font-extrabold tabular-nums">${fmtRp(total, true)}</p>
+            </div>
+            ${state.tarik.map(t => `
+              <div class="p-3 rounded-xl bg-[var(--background)] border border-[var(--border)] space-y-2">
+                <p class="text-xs"><strong class="text-sm tabular-nums">${fmtRp(t.amount, true)}</strong> · dari ${pocketMeta(t.dari).label} · ${escapeHtml(t.date)}</p>
+                <div class="flex gap-2">
+                  <button type="button" data-tarik-serah="${t.id}" class="flex-1 py-2 rounded-xl text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)]">Uang Sudah Diberikan</button>
+                  <button type="button" data-tarik-batal="${t.id}" class="py-2 px-3 rounded-xl text-xs font-semibold tint-error">Batalkan</button>
+                </div>
+              </div>`).join('') || '<p class="text-xs text-[var(--muted-foreground)]">Belum ada permintaan tarik tunai.</p>'}
+          </section>`;
+      }
+
+      function renderParentDashboard() {
+        const s = state.autoSplit;
+        const sumPct = s.jajan + s.tabungan + s.investasi;
+        const amtJ = Math.round((s.amount * s.jajan) / Math.max(1, sumPct));
+        const amtT = Math.round((s.amount * s.tabungan) / Math.max(1, sumPct));
+        const amtI = Math.max(0, s.amount - amtJ - amtT);
+
+        return `
+          <div class="p-4 rounded-2xl bg-[var(--card)] border border-[var(--border)] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 class="text-base font-bold">Mode Orang Tua — Kendali & Uang Saku</h2>
+              <p class="text-xs text-[var(--muted-foreground)] mt-0.5">Kirim uang saku otomatis terbagi ke 3 kantong ${escapeHtml(state.childName)} dan atur batas belanja.</p>
+            </div>
+            <button type="button" data-action="reset-demo" class="py-2 px-3 rounded-xl text-xs font-semibold text-[var(--error)] bg-[var(--background)] border border-[var(--border)] hover:border-[var(--error)] cursor-pointer shrink-0">Hapus Semua Data</button>
+          </div>
+
+          ${renderTarikTunai()}
+
+          <section class="p-5 rounded-2xl bg-[var(--card)] border border-[var(--border)] space-y-3">
+            <h3 class="text-sm font-bold">Persen Uang Tumbuh</h3>
+            <label class="block text-xs">Persen bonus (0 sampai 20)
+              <input id="tumbuh-persen" type="number" min="0" max="20" step="0.5" value="${state.tumbuh.persen}" class="w-full mt-1 px-3 py-2.5 rounded-xl text-sm bg-[var(--background)] border border-[var(--border)]" /></label>
+            <label class="block text-xs">Diberikan setiap
+              <select id="tumbuh-hari" class="w-full mt-1 px-3 py-2.5 rounded-xl text-sm bg-[var(--background)] border border-[var(--border)]">
+                ${[[1, '1 hari'], [7, '1 minggu'], [30, '1 bulan']].map(([v, l]) => `<option value="${v}" ${state.tumbuh.hari === v ? 'selected' : ''}>${l}</option>`).join('')}
+              </select></label>
+            <p class="text-xs text-[var(--muted-foreground)]">Bonus ini uang sungguhan saat ditarik tunai, jadi sesuaikan dengan kemampuan.</p>
+            <button type="button" data-action="save-tumbuh" class="w-full py-2.5 rounded-xl text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)]">Simpan</button>
+          </section>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            ${['jajan', 'tabungan', 'investasi'].map(k => {
+              const m = pocketMeta(k);
+              return `
+                <div class="p-4 rounded-2xl bg-[var(--card)] border border-[var(--border)]">
+                  <div class="flex items-center justify-between">
+                    <span class="text-xs font-medium text-[var(--muted-foreground)]">${m.label}</span>
+                    <span class="w-8 h-8 rounded-lg ${m.tint} flex items-center justify-center">${iconSvg(m.icon, 16)}</span>
+                  </div>
+                  <p class="text-xl font-extrabold tabular-nums mt-2">${fmtRp(state.pockets[k], true)}</p>
+                </div>
+              `;
+            }).join('')}
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <!-- Auto Split Allowance Form -->
+            <section class="p-5 rounded-2xl bg-[var(--card)] border border-[var(--border)] space-y-4">
+              <h3 class="text-sm font-bold">Kirim Uang Saku Otomatis (Auto-Split)</h3>
+              <div class="space-y-1.5">
+                <label for="split-amount" class="text-xs font-medium text-[var(--muted-foreground)]">Nominal Uang Saku (Rp)</label>
+                <input id="split-amount" type="number" min="5000" step="5000" value="${s.amount}" class="w-full px-3 py-2.5 rounded-xl text-sm font-bold tabular-nums bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)] outline-none focus:border-[var(--primary)]" />
+              </div>
+
+              <div class="space-y-3">
+                <div>
+                  <div class="flex justify-between text-xs mb-1">
+                    <span class="font-medium">Uang Jajan (${s.jajan}%)</span>
+                    <span id="split-amt-jajan" class="font-bold tabular-nums text-[var(--chart-1)]">${fmtRp(amtJ, true)}</span>
+                  </div>
+                  <input id="split-jajan" type="range" min="0" max="100" step="5" value="${s.jajan}" class="w-full accent-[var(--chart-1)]" />
+                </div>
+                <div>
+                  <div class="flex justify-between text-xs mb-1">
+                    <span class="font-medium">Uang Tabungan (${s.tabungan}%)</span>
+                    <span id="split-amt-tabungan" class="font-bold tabular-nums text-[var(--chart-2)]">${fmtRp(amtT, true)}</span>
+                  </div>
+                  <input id="split-tabungan" type="range" min="0" max="100" step="5" value="${s.tabungan}" class="w-full accent-[var(--chart-2)]" />
+                </div>
+                <div>
+                  <div class="flex justify-between text-xs mb-1">
+                    <span class="font-medium">Uang Tumbuh (${s.investasi}%)</span>
+                    <span id="split-amt-investasi" class="font-bold tabular-nums text-[var(--chart-3)]">${fmtRp(amtI, true)}</span>
+                  </div>
+                  <input id="split-investasi" type="range" min="0" max="100" step="5" value="${s.investasi}" class="w-full accent-[var(--chart-3)]" />
+                </div>
+              </div>
+
+              <div class="flex items-center justify-between text-xs px-3 py-2 rounded-xl ${sumPct === 100 ? 'tint-success' : 'tint-warning'}">
+                <span>Total proporsi pembagian</span>
+                <span class="font-bold tabular-nums">${sumPct}% ${sumPct === 100 ? '(Pas!)' : '(Akan dinormalkan otomatis)'}</span>
+              </div>
+
+              <button id="btn-send-allowance" type="button" data-action="send-allowance" class="w-full py-2.5 rounded-xl text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer hover:opacity-90">
+                Kirim ${fmtRp(s.amount, true)} ke Dompet ${escapeHtml(state.childName)}
+              </button>
+            </section>
+
+            <!-- Limit Control -->
+            <section class="p-5 rounded-2xl bg-[var(--card)] border border-[var(--border)] space-y-4">
+              <h3 class="text-sm font-bold">Pengaturan Batas & Profil</h3>
+              <div class="space-y-1.5">
+                <label for="child-name-input" class="text-xs font-medium text-[var(--muted-foreground)]">Nama Anak</label>
+                <input id="child-name-input" type="text" value="${escapeHtml(state.childName)}" class="w-full px-3 py-2 rounded-xl text-xs bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)] outline-none focus:border-[var(--primary)]" />
+              </div>
+              <div class="space-y-1.5">
+                <label for="weekly-limit-input" class="text-xs font-medium text-[var(--muted-foreground)]">Batas Jajan Mingguan (Rp)</label>
+                <input id="weekly-limit-input" type="number" min="10000" step="5000" value="${state.weeklyLimit}" class="w-full px-3 py-2 rounded-xl text-xs font-bold tabular-nums bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)] outline-none focus:border-[var(--primary)]" />
+                <p class="text-xs text-[var(--muted-foreground)]">Terpakai minggu ini: ${fmtRp(state.weeklySpent, true)}</p>
+              </div>
+              <div class="flex gap-2 pt-1">
+                <button type="button" data-action="save-parent-settings" class="flex-1 py-2.5 rounded-xl text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer hover:opacity-90">Simpan Pengaturan</button>
+                <button type="button" data-action="reset-weekly" class="py-2.5 px-3 rounded-xl text-xs font-semibold bg-[var(--background)] border border-[var(--border)] hover:border-[var(--primary)] cursor-pointer">Reset Jatah</button>
+              </div>
+              <div class="p-3 rounded-xl bg-[var(--background)] border border-[var(--border)] text-xs text-[var(--muted-foreground)]">
+                Data hanya tersimpan di browser HP ini. PIN hanya pembatas untuk anak.
+              </div>
+            </section>
+          </div>
+        `;
+      }
+
+      function renderParentMisi() {
+        return `
+          <div class="p-4 sm:p-5 rounded-2xl bg-[var(--card)] border border-[var(--border)] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 class="text-base font-bold">Persetujuan & Tambah Misi</h2>
+              <p class="text-xs text-[var(--muted-foreground)]">Setujui tugas yang sudah dikerjakan ${escapeHtml(state.childName)} agar hadiah otomatis masuk ke kantong yang dipilih.</p>
+            </div>
+            <button type="button" data-action="new-chore" class="py-2.5 px-4 rounded-xl text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer hover:opacity-90 shrink-0">+ Buat Misi Baru</button>
+          </div>
+
+          <div class="space-y-3">
+            ${state.chores.map(c => {
+              const m = pocketMeta(c.targetPocket);
+              return `
+                <div class="p-4 rounded-2xl bg-[var(--card)] border border-[var(--border)] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div class="min-w-0">
+                    <p class="text-sm font-bold">${escapeHtml(c.title)}</p>
+                    <p class="text-xs text-[var(--muted-foreground)] mt-0.5">Hadiah <strong class="text-[var(--foreground)] tabular-nums">${fmtRp(c.reward, true)}</strong> → ${m.label}</p>
+                  </div>
+                  <div class="flex items-center gap-2 shrink-0">
+                    ${c.status === 'pending'
+                      ? `<button type="button" data-approve-chore="${c.id}" class="py-2 px-3 rounded-xl text-xs font-semibold bg-[var(--success)] text-[var(--background)] cursor-pointer">Setujui & Bayar</button>
+                         <button type="button" data-reject-chore="${c.id}" class="py-2 px-3 rounded-xl text-xs font-semibold bg-[var(--background)] border border-[var(--border)] cursor-pointer">Tolak</button>`
+                      : renderChoreStatusPill(c.status)}
+                    <button type="button" data-delete-chore="${c.id}" class="py-2 px-2.5 rounded-xl text-xs text-[var(--muted-foreground)] hover:text-[var(--error)] bg-[var(--background)] border border-[var(--border)] cursor-pointer">Hapus</button>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `;
+      }
+
+      function renderParentKuis() {
+        const kotak = 'w-full px-3 py-2.5 rounded-xl text-sm bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)]';
+        return `
+          <form id="quiz-form" class="p-5 rounded-2xl bg-[var(--card)] border border-[var(--border)] space-y-3">
+            <h2 class="text-base font-bold">Buat Soal Kuis</h2>
+            <textarea name="question" required rows="2" placeholder="Pertanyaan" class="${kotak}"></textarea>
+            <input name="o0" required placeholder="Pilihan A" class="${kotak}" />
+            <input name="o1" required placeholder="Pilihan B" class="${kotak}" />
+            <input name="o2" required placeholder="Pilihan C" class="${kotak}" />
+            <label class="block text-xs">Jawaban benar
+              <select name="answer" class="${kotak} mt-1"><option value="0">A</option><option value="1">B</option><option value="2">C</option></select></label>
+            <label class="block text-xs">Hadiah (Rp)
+              <input name="reward" type="number" min="0" step="500" value="2000" required class="${kotak} mt-1" /></label>
+            <input name="explain" placeholder="Penjelasan setelah benar (opsional)" class="${kotak}" />
+            <button type="submit" class="w-full py-2.5 rounded-xl text-sm font-semibold bg-[var(--primary)] text-[var(--primary-foreground)]">Simpan Soal</button>
+          </form>
+          <div class="space-y-3">
+            ${state.quizzes.map(q => {
+              const done = state.quizDone.includes(q.id);
+              const terkunci = !done && statusKuis(q.id).sampai > 0;
+              return `
+                <div class="p-4 rounded-2xl bg-[var(--card)] border border-[var(--border)] space-y-2">
+                  <p class="text-sm font-bold">${escapeHtml(q.question)}</p>
+                  <p class="text-xs text-[var(--muted-foreground)]">Jawaban: ${escapeHtml(q.options[q.answer])} · ${fmtRp(q.reward, true)} · ${done ? 'Sudah dijawab' : terkunci ? 'Terkunci 24 jam' : 'Belum dijawab'}</p>
+                  <div class="flex gap-2">
+                    ${done || terkunci ? `<button type="button" data-quiz-repeat="${q.id}" class="py-2 px-3 rounded-xl text-xs font-semibold tint-primary">${done ? 'Ulangi Soal' : 'Buka Kunci'}</button>` : ''}
+                    <button type="button" data-quiz-delete="${q.id}" class="py-2 px-3 rounded-xl text-xs font-semibold tint-error">Hapus</button>
+                  </div>
+                </div>`;
+            }).join('') || '<p class="text-xs text-center text-[var(--muted-foreground)]">Belum ada soal.</p>'}
+          </div>`;
+      }
+
+      function renderMain() {
+        renderHeaderAndNav();
+        const main = document.getElementById('main-content');
+        let html = '';
+        if (state.role === 'parent') {
+          if (state.activeTab === 'ortu_misi') html = renderParentMisi();
+          else if (state.activeTab === 'ortu_kuis') html = renderParentKuis();
+          else if (state.activeTab === 'riwayat') html = renderRiwayat();
+          else html = renderParentDashboard();
+        } else {
+          if (state.activeTab === 'kantong') html = renderKantong();
+          else if (state.activeTab === 'misi') html = renderMisi();
+          else if (state.activeTab === 'riwayat') html = renderRiwayat();
+          else if (state.activeTab === 'belajar') html = renderBelajar();
+          else html = renderBeranda();
+        }
+        main.innerHTML = html;
+        main.classList.remove('fade-in');
+        void main.offsetWidth;
+        main.classList.add('fade-in');
+        attachDynamicInputs();
+      }
+
+      function attachDynamicInputs() {
+        const txInput = document.getElementById('tx-search');
+        if (txInput) {
+          txInput.addEventListener('input', (e) => {
+            txSearch = e.target.value;
+            renderMain();
+            const again = document.getElementById('tx-search');
+            if (again) {
+              again.focus();
+              again.setSelectionRange(txSearch.length, txSearch.length);
+            }
+          });
+        }
+
+        const splitAmt = document.getElementById('split-amount');
+        if (splitAmt) {
+          splitAmt.addEventListener('input', (e) => {
+            const s = state.autoSplit;
+            s.amount = Math.max(0, parseInt(e.target.value, 10) || 0);
+            saveState();
+            const sumPct = Math.max(1, s.jajan + s.tabungan + s.investasi);
+            const amtJ = Math.round((s.amount * s.jajan) / sumPct);
+            const amtT = Math.round((s.amount * s.tabungan) / sumPct);
+            const amtI = Math.max(0, s.amount - amtJ - amtT);
+            const elJ = document.getElementById('split-amt-jajan');
+            const elT = document.getElementById('split-amt-tabungan');
+            const elI = document.getElementById('split-amt-investasi');
+            const btn = document.getElementById('btn-send-allowance');
+            if (elJ) elJ.textContent = fmtRp(amtJ, true);
+            if (elT) elT.textContent = fmtRp(amtT, true);
+            if (elI) elI.textContent = fmtRp(amtI, true);
+            if (btn) btn.textContent = `Kirim ${fmtRp(s.amount, true)} ke Dompet ${state.childName}`;
+          });
+        }
+        ['jajan', 'tabungan', 'investasi'].forEach(k => {
+          const el = document.getElementById('split-' + k);
+          if (el) {
+            el.addEventListener('input', (e) => {
+              state.autoSplit[k] = parseInt(e.target.value, 10) || 0;
+              saveState();
+              renderMain();
+            });
+          }
+        });
+      }
+
+      // ---- Action Modals ----
+      function openPinModal() {
+        openModal(`
+          <div class="flex items-center justify-between">
+            <h3 class="text-base font-bold">Masuk Mode Orang Tua</h3>
+            <button type="button" data-close-modal class="p-1 rounded-lg hover:bg-[var(--background)] cursor-pointer">${iconSvg('x', 18)}</button>
+          </div>
+          <p class="text-xs text-[var(--muted-foreground)]">Masukkan PIN Orang Tua untuk mengatur uang saku & menyetujui misi. ${state.parentPin ? '' : '<strong>PIN belum ada: ketik PIN baru 4-6 angka.</strong>'}</p>
+          <form id="pin-form" class="space-y-3">
+            <input id="pin-input" type="password" inputmode="numeric" maxlength="6" placeholder="••••" autofocus class="w-full px-4 py-3 text-center text-lg tracking-widest font-mono rounded-xl bg-[var(--background)] border border-[var(--border)] outline-none focus:border-[var(--primary)]" />
+            <p id="pin-err" class="hidden text-xs text-[var(--error)] font-medium"></p>
+            <button type="submit" class="w-full py-2.5 rounded-xl text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer">Buka Mode Orang Tua</button>
+          </form>
+        `);
+        document.getElementById('pin-form').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const val = document.getElementById('pin-input').value.trim();
+          if (!state.parentPin && /^\d{4,6}$/.test(val)) state.parentPin = val;
+          if (state.parentPin && val === state.parentPin) {
+            state.role = 'parent';
+            state.activeTab = 'ortu_dashboard';
+            saveState();
+            closeModal();
+            renderMain();
+            showToast('Mode Orang Tua aktif');
+          } else {
+            const err = document.getElementById('pin-err');
+            err.textContent = state.parentPin ? 'PIN salah.' : 'PIN harus 4-6 angka.';
+            err.classList.remove('hidden');
+          }
+        });
+      }
+
+      function openSpendModal() {
+        openModal(`
+          <div class="flex items-center justify-between">
+            <h3 class="text-base font-bold">Catat Uang Jajan</h3>
+            <button type="button" data-close-modal class="p-1 rounded-lg hover:bg-[var(--background)] cursor-pointer">${iconSvg('x', 18)}</button>
+          </div>
+          <p class="text-xs text-[var(--muted-foreground)]">Saldo Uang Jajan saat ini: <strong class="text-[var(--foreground)] tabular-nums">${fmtRp(state.pockets.jajan, true)}</strong></p>
+          <form id="spend-form" class="space-y-3">
+            <div>
+              <label class="text-xs font-medium text-[var(--muted-foreground)]">Untuk beli apa?</label>
+              <input id="spend-title" type="text" required placeholder="Contoh: Bakso kantin sekolah" class="w-full mt-1 px-3 py-2 rounded-xl text-xs bg-[var(--background)] border border-[var(--border)] outline-none focus:border-[var(--primary)]" />
+            </div>
+            <div>
+              <label class="text-xs font-medium text-[var(--muted-foreground)]">Nominal (Rp)</label>
+              <input id="spend-amount" type="number" min="500" step="500" required placeholder="10000" class="w-full mt-1 px-3 py-2 rounded-xl text-xs font-bold tabular-nums bg-[var(--background)] border border-[var(--border)] outline-none focus:border-[var(--primary)]" />
+            </div>
+            <button type="submit" class="w-full py-2.5 rounded-xl text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer">Bayar Sekarang</button>
+          </form>
+        `);
+        document.getElementById('spend-form').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const title = document.getElementById('spend-title').value.trim();
+          const amt = parseInt(document.getElementById('spend-amount').value, 10) || 0;
+          doSpend(title, amt);
+          closeModal();
+        });
+      }
+
+      function doSpend(title, amt) {
+        if (amt <= 0) return;
+        if (amt > state.pockets.jajan) {
+          showToast('Saldo Uang Jajan tidak cukup!', 'error');
+          return;
+        }
+        state.pockets.jajan -= amt;
+        state.weeklySpent += amt;
+        addTx({ title: title, type: 'out', pocket: 'jajan', amount: amt, note: 'Pengeluaran jajan' });
+        saveState();
+        renderMain();
+        if (state.weeklySpent > state.weeklyLimit) {
+          showToast('Tercatat! Pengeluaran melewati batas minggu ini.', 'warning');
+        } else {
+          showToast(`Berhasil bayar ${fmtRp(amt, true)}`);
+        }
+      }
+
+      function openTransferModal(defaultFrom, defaultTo) {
+        openModal(`
+          <div class="flex items-center justify-between">
+            <h3 class="text-base font-bold">Pindah Dana Antar Kantong</h3>
+            <button type="button" data-close-modal class="p-1 rounded-lg hover:bg-[var(--background)] cursor-pointer">${iconSvg('x', 18)}</button>
+          </div>
+          <form id="tf-form" class="space-y-3">
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label class="text-xs font-medium text-[var(--muted-foreground)]">Dari Kantong</label>
+                <select id="tf-from" class="w-full mt-1 px-3 py-2 rounded-xl text-xs bg-[var(--background)] border border-[var(--border)] outline-none">
+                  <option value="jajan" ${defaultFrom === 'jajan' ? 'selected' : ''}>Jajan (${fmtRp(state.pockets.jajan, true)})</option>
+                  <option value="tabungan" ${defaultFrom === 'tabungan' ? 'selected' : ''}>Tabungan (${fmtRp(state.pockets.tabungan, true)})</option>
+                  <option value="investasi" ${defaultFrom === 'investasi' ? 'selected' : ''}>Uang Tumbuh (${fmtRp(state.pockets.investasi, true)})</option>
+                </select>
+              </div>
+              <div>
+                <label class="text-xs font-medium text-[var(--muted-foreground)]">Ke Kantong</label>
+                <select id="tf-to" class="w-full mt-1 px-3 py-2 rounded-xl text-xs bg-[var(--background)] border border-[var(--border)] outline-none">
+                  <option value="tabungan" ${defaultTo === 'tabungan' ? 'selected' : ''}>Tabungan</option>
+                  <option value="jajan" ${defaultTo === 'jajan' ? 'selected' : ''}>Jajan</option>
+                  <option value="investasi" ${defaultTo === 'investasi' ? 'selected' : ''}>Uang Tumbuh</option>
+                  <option value="ortu">Ayah/Ibu (Tarik Tunai)</option>
+                </select>
+              </div>
+            </div>
+            <div>
+              <label class="text-xs font-medium text-[var(--muted-foreground)]">Nominal (Rp)</label>
+              <input id="tf-amount" type="number" min="1000" step="1000" value="10000" required class="w-full mt-1 px-3 py-2 rounded-xl text-xs font-bold tabular-nums bg-[var(--background)] border border-[var(--border)] outline-none focus:border-[var(--primary)]" />
+            </div>
+            <button type="submit" class="w-full py-2.5 rounded-xl text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer">Pindahkan Dana</button>
+          </form>
+        `);
+        document.getElementById('tf-form').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const from = document.getElementById('tf-from').value;
+          const to = document.getElementById('tf-to').value;
+          const amt = parseInt(document.getElementById('tf-amount').value, 10) || 0;
+          if (to === 'ortu' && from === 'investasi') {
+            showToast('Ambil dulu ke Tabungan, baru bisa ditarik tunai.', 'warning');
+            return;
+          }
+          if (from === to) {
+            showToast('Pilih kantong asal dan tujuan yang berbeda.', 'warning');
+            return;
+          }
+          if (from === 'investasi' && amt > bisaDiambil()) {
+            showToast(`Belum 7 hari. Bisa diambil sekarang: ${fmtRp(bisaDiambil(), true)}`, 'warning');
+            return;
+          }
+          if (amt <= 0 || amt > state.pockets[from]) {
+            showToast('Saldo kantong asal tidak mencukupi.', 'error');
+            return;
+          }
+          if (to === 'ortu') {
+            state.pockets[from] -= amt;
+            state.tarik.unshift({ id: 'w' + Date.now(), amount: amt, dari: from, date: todayLabel() });
+            addTx({ title: 'Tarik Tunai ke Ayah/Ibu', type: 'out', pocket: from, amount: amt, note: `Dari ${pocketMeta(from).label}` });
+            saveState();
+            closeModal();
+            renderMain();
+            showToast(`Minta uang tunai ${fmtRp(amt, true)} ke Ayah/Ibu.`);
+            return;
+          }
+          state.pockets[from] -= amt;
+          state.pockets[to] += amt;
+          if (to === 'investasi') kunciSetoran(amt);
+          addTx({
+            title: `Pindah ${pocketMeta(from).short} → ${pocketMeta(to).short}`,
+            type: 'transfer',
+            pocket: to,
+            amount: amt,
+            note: 'Transfer antar kantong'
+          });
+          saveState();
+          closeModal();
+          renderMain();
+          showToast(`Berhasil pindah ${fmtRp(amt, true)}!`);
+        });
+      }
+
+      function openNewGoalModal() {
+        openModal(`
+          <div class="flex items-center justify-between">
+            <h3 class="text-base font-bold">Buat Target Tabungan Baru</h3>
+            <button type="button" data-close-modal class="p-1 rounded-lg hover:bg-[var(--background)] cursor-pointer">${iconSvg('x', 18)}</button>
+          </div>
+          <form id="goal-form" class="space-y-3">
+            <div>
+              <label class="text-xs font-medium text-[var(--muted-foreground)]">Nama Impian</label>
+              <input id="goal-name" type="text" required placeholder="Contoh: Set Lego Luar Angkasa" class="w-full mt-1 px-3 py-2 rounded-xl text-xs bg-[var(--background)] border border-[var(--border)] outline-none focus:border-[var(--primary)]" />
+            </div>
+            <div>
+              <label class="text-xs font-medium text-[var(--muted-foreground)]">Target Harga (Rp)</label>
+              <input id="goal-target" type="number" min="10000" step="5000" required placeholder="150000" class="w-full mt-1 px-3 py-2 rounded-xl text-xs font-bold tabular-nums bg-[var(--background)] border border-[var(--border)] outline-none focus:border-[var(--primary)]" />
+            </div>
+            <div>
+              <label class="text-xs font-medium text-[var(--muted-foreground)]">Ikon</label>
+              <select id="goal-icon" class="w-full mt-1 px-3 py-2 rounded-xl text-xs bg-[var(--background)] border border-[var(--border)] outline-none">
+                <option value="gift">Hadiah / Mainan</option>
+                <option value="book">Buku / Edukasi</option>
+                <option value="bike">Sepeda / Olahraga</option>
+                <option value="star">Impian Spesial</option>
+              </select>
+            </div>
+            <button type="submit" class="w-full py-2.5 rounded-xl text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer">Simpan Target</button>
+          </form>
+        `);
+        document.getElementById('goal-form').addEventListener('submit', (e) => {
+          e.preventDefault();
+          state.goals.push({
+            id: 'g' + Date.now(),
+            name: document.getElementById('goal-name').value.trim(),
+            target: Math.max(10000, parseInt(document.getElementById('goal-target').value, 10) || 10000),
+            saved: 0,
+            icon: document.getElementById('goal-icon').value
+          });
+          saveState();
+          closeModal();
+          renderMain();
+          showToast('Target impian baru ditambahkan!');
+        });
+      }
+
+      function openTopupGoalModal(goalId) {
+        const g = state.goals.find(x => x.id === goalId);
+        if (!g) return;
+        const remain = Math.max(0, g.target - g.saved);
+        openModal(`
+          <div class="flex items-center justify-between">
+            <h3 class="text-base font-bold">Isi Target: ${escapeHtml(g.name)}</h3>
+            <button type="button" data-close-modal class="p-1 rounded-lg hover:bg-[var(--background)] cursor-pointer">${iconSvg('x', 18)}</button>
+          </div>
+          <p class="text-xs text-[var(--muted-foreground)]">Kekurangan target: <strong class="text-[var(--foreground)] tabular-nums">${fmtRp(remain, true)}</strong> · Saldo Uang Jajan: <strong class="text-[var(--foreground)] tabular-nums">${fmtRp(state.pockets.jajan, true)}</strong></p>
+          <form id="topup-goal-form" class="space-y-3">
+            <div>
+              <label class="text-xs font-medium text-[var(--muted-foreground)]">Ambil dari</label>
+              <select id="tg-source" class="w-full mt-1 px-3 py-2 rounded-xl text-xs bg-[var(--background)] border border-[var(--border)] outline-none">
+                <option value="jajan">Uang Jajan (pindah ke Tabungan)</option>
+                <option value="tabungan">Alokasi saldo bebas Uang Tabungan</option>
+              </select>
+            </div>
+            <div>
+              <label class="text-xs font-medium text-[var(--muted-foreground)]">Nominal (Rp)</label>
+              <input id="tg-amount" type="number" min="1000" step="1000" value="${Math.min(10000, remain)}" required class="w-full mt-1 px-3 py-2 rounded-xl text-xs font-bold tabular-nums bg-[var(--background)] border border-[var(--border)] outline-none" />
+            </div>
+            <button type="submit" class="w-full py-2.5 rounded-xl text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer">Masukkan ke Target</button>
+          </form>
+        `);
+        document.getElementById('topup-goal-form').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const src = document.getElementById('tg-source').value;
+          const amt = parseInt(document.getElementById('tg-amount').value, 10) || 0;
+          if (amt <= 0) return;
+          if (src === 'jajan') {
+            if (amt > state.pockets.jajan) {
+              showToast('Saldo Uang Jajan tidak cukup!', 'error');
+              return;
+            }
+            state.pockets.jajan -= amt;
+            state.pockets.tabungan += amt;
+          } else {
+            const totalGoalSaved = state.goals.reduce((s, x) => s + x.saved, 0);
+            const freeSaving = Math.max(0, state.pockets.tabungan - totalGoalSaved);
+            if (amt > freeSaving) {
+              showToast(`Dana bebas Tabungan hanya ${fmtRp(freeSaving, true)}`, 'error');
+              return;
+            }
+          }
+          g.saved = Math.min(g.target, g.saved + amt);
+          addTx({ title: `Isi Target: ${g.name}`, type: 'transfer', pocket: 'tabungan', amount: amt, note: src === 'jajan' ? 'Dari Uang Jajan' : 'Alokasi Tabungan' });
+          saveState();
+          closeModal();
+          renderMain();
+          if (g.saved >= g.target) showToast(`Hore! Target "${g.name}" tercapai 100%!`);
+          else showToast(`Target bertambah ${fmtRp(amt, true)}!`);
+        });
+      }
+
+      function openNewChoreModal() {
+        openModal(`
+          <div class="flex items-center justify-between">
+            <h3 class="text-base font-bold">Buat Misi Baru untuk Anak</h3>
+            <button type="button" data-close-modal class="p-1 rounded-lg hover:bg-[var(--background)] cursor-pointer">${iconSvg('x', 18)}</button>
+          </div>
+          <form id="chore-form" class="space-y-3">
+            <div>
+              <label class="text-xs font-medium text-[var(--muted-foreground)]">Nama Misi</label>
+              <input id="chore-title" type="text" required placeholder="Contoh: Bereskan meja belajar" class="w-full mt-1 px-3 py-2 rounded-xl text-xs bg-[var(--background)] border border-[var(--border)] outline-none" />
+            </div>
+            <div>
+              <label class="text-xs font-medium text-[var(--muted-foreground)]">Hadiah (Rp)</label>
+              <input id="chore-reward" type="number" min="1000" step="1000" value="5000" required class="w-full mt-1 px-3 py-2 rounded-xl text-xs font-bold tabular-nums bg-[var(--background)] border border-[var(--border)] outline-none" />
+            </div>
+            <div>
+              <label class="text-xs font-medium text-[var(--muted-foreground)]">Masuk ke Kantong</label>
+              <select id="chore-pocket" class="w-full mt-1 px-3 py-2 rounded-xl text-xs bg-[var(--background)] border border-[var(--border)] outline-none">
+                <option value="tabungan">Uang Tabungan</option>
+                <option value="jajan">Uang Jajan</option>
+                <option value="investasi">Uang Tumbuh</option>
+              </select>
+            </div>
+            <button type="submit" class="w-full py-2.5 rounded-xl text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer">Tambahkan Misi</button>
+          </form>
+        `);
+        document.getElementById('chore-form').addEventListener('submit', (e) => {
+          e.preventDefault();
+          state.chores.unshift({
+            id: 'c' + Date.now(),
+            title: document.getElementById('chore-title').value.trim(),
+            reward: Math.max(1000, parseInt(document.getElementById('chore-reward').value, 10) || 1000),
+            targetPocket: document.getElementById('chore-pocket').value,
+            status: 'todo'
+          });
+          saveState();
+          closeModal();
+          renderMain();
+          showToast('Misi baru berhasil dibuat!');
+        });
+      }
+
+      document.addEventListener('submit', (e) => {
+        if (e.target.id !== 'quiz-form' || state.role !== 'parent') return;
+        e.preventDefault();
+        try {
+          const f = Object.fromEntries(new FormData(e.target));
+          const question = f.question.trim();
+          const options = [f.o0, f.o1, f.o2].map(o => o.trim());
+          const reward = Number(f.reward);
+          if (!question || options.some(o => !o)) throw new Error('Pertanyaan dan 3 pilihan wajib diisi.');
+          if (new Set(options.map(o => o.toLowerCase())).size < 3) throw new Error('Ketiga pilihan harus berbeda.');
+          if (!Number.isInteger(reward) || reward < 0 || reward > 100000) throw new Error('Hadiah 0 sampai 100.000.');
+          state.quizzes = [{ id: 'q' + Date.now(), question, options, answer: Number(f.answer), reward,
+            explain: f.explain.trim() || 'Benar! Hebat.' }, ...state.quizzes];
+          saveState();
+          renderMain();
+          showToast('Soal kuis disimpan');
+        } catch (err) {
+          console.error(err);
+          showToast(err.message, 'error');
+        }
+      });
+
+      // ---- Global Event Delegation ----
+      document.addEventListener('click', (e) => {
+        const closeBtn = e.target.closest('[data-close-modal]');
+        if (closeBtn) { closeModal(); return; }
+
+        if (e.target.closest('#btn-switch-role')) {
+          if (state.role === 'parent') {
+            state.role = 'child';
+            state.activeTab = 'beranda';
+            saveState();
+            renderMain();
+            showToast('Kembali ke Mode Anak');
+          } else {
+            openPinModal();
+          }
+          return;
+        }
+
+        if (e.target.closest('#btn-toggle-hide')) {
+          state.hideBalance = !state.hideBalance;
+          saveState();
+          renderMain();
+          return;
+        }
+
+        const navEl = e.target.closest('[data-nav]');
+        if (navEl) {
+          state.activeTab = navEl.dataset.nav;
+          saveState();
+          renderMain();
+          return;
+        }
+
+        const openPocket = e.target.closest('[data-open-pocket]');
+        if (openPocket) {
+          state.activeTab = 'kantong';
+          state.activePocket = openPocket.dataset.openPocket;
+          saveState();
+          renderMain();
+          return;
+        }
+
+        const selPocket = e.target.closest('[data-select-pocket]');
+        if (selPocket) {
+          state.activePocket = selPocket.dataset.selectPocket;
+          saveState();
+          renderMain();
+          return;
+        }
+
+        const actionEl = e.target.closest('[data-action]');
+        if (actionEl) {
+          const act = actionEl.dataset.action;
+          if (act === 'spend') openSpendModal();
+          else if (act === 'quick-save') openTransferModal('jajan', 'tabungan');
+          else if (act === 'quick-transfer') openTransferModal('jajan', 'tabungan');
+          else if (act === 'open-invest-tab') { state.activeTab = 'kantong'; state.activePocket = 'investasi'; saveState(); renderMain(); }
+          else if (act === 'new-goal') openNewGoalModal();
+          else if (act === 'tumbuh-simpan') openTransferModal('tabungan', 'investasi');
+          else if (act === 'tumbuh-ambil') openTransferModal('investasi', 'tabungan');
+          else if (act === 'save-tumbuh') {
+            if (state.role !== 'parent') return;
+            const persen = Number(document.getElementById('tumbuh-persen').value);
+            const hari = Number(document.getElementById('tumbuh-hari').value);
+            if (!(persen >= 0 && persen <= 20)) { showToast('Persen harus 0 sampai 20', 'error'); return; }
+            prosesTumbuh();
+            Object.assign(state.tumbuh, { persen, hari });
+            saveState();
+            renderMain();
+            showToast('Pengaturan Uang Tumbuh disimpan');
+          }
+          else if (act === 'new-chore') openNewChoreModal();
+          else if (act === 'send-allowance') {
+            const s = state.autoSplit;
+            const totalPct = s.jajan + s.tabungan + s.investasi;
+            if (totalPct <= 0) { showToast('Atur dulu persentase pembagian', 'error'); return; }
+            if (s.amount < 1000) { showToast('Minimal uang saku Rp 1.000', 'error'); return; }
+            const amtJ = Math.round((s.amount * s.jajan) / totalPct);
+            const amtT = Math.round((s.amount * s.tabungan) / totalPct);
+            const amtI = Math.max(0, s.amount - amtJ - amtT);
+            state.pockets.jajan += amtJ;
+            state.pockets.tabungan += amtT;
+            state.pockets.investasi += amtI;
+            kunciSetoran(amtI);
+            addTx({
+              title: 'Uang Saku Otomatis (Auto-Split)',
+              type: 'in',
+              pocket: 'all',
+              amount: s.amount,
+              note: `Jajan ${fmtRp(amtJ, true)} · Tabungan ${fmtRp(amtT, true)} · Tumbuh ${fmtRp(amtI, true)}`
+            });
+            saveState();
+            renderMain();
+            showToast(`Uang saku ${fmtRp(s.amount, true)} berhasil dikirim & dibagi!`);
+          }
+          else if (act === 'save-parent-settings') {
+            const nameVal = document.getElementById('child-name-input').value.trim();
+            const limitVal = parseInt(document.getElementById('weekly-limit-input').value, 10) || 10000;
+            if (nameVal) state.childName = nameVal;
+            state.weeklyLimit = Math.max(10000, limitVal);
+            saveState();
+            renderMain();
+            showToast('Pengaturan orang tua disimpan');
+          }
+          else if (act === 'reset-weekly') {
+            state.weeklySpent = 0;
+            saveState();
+            renderMain();
+            showToast('Jatah belanja mingguan direset ke Rp 0');
+          }
+          else if (act === 'reset-demo') {
+            if (!confirm('Hapus semua data dan PIN?')) return;
+            state = clone(DEFAULT_STATE);
+            saveState();
+            renderMain();
+            showToast('Semua data dihapus');
+          }
+          return;
+        }
+
+        const tg = e.target.closest('[data-topup-goal]');
+        if (tg) { openTopupGoalModal(tg.dataset.topupGoal); return; }
+
+        const dg = e.target.closest('[data-delete-goal]');
+        if (dg) {
+          state.goals = state.goals.filter(g => g.id !== dg.dataset.deleteGoal);
+          saveState();
+          renderMain();
+          showToast('Target tabungan dihapus');
+          return;
+        }
+
+        const compChore = e.target.closest('[data-complete-chore]');
+        if (compChore) {
+          const c = state.chores.find(x => x.id === compChore.dataset.completeChore);
+          if (c) {
+            c.status = 'pending';
+            saveState();
+            renderMain();
+            showToast('Misi selesai! Menunggu persetujuan Ayah/Ibu.');
+          }
+          return;
+        }
+
+        const appChore = e.target.closest('[data-approve-chore]');
+        if (appChore) {
+          const c = state.chores.find(x => x.id === appChore.dataset.approveChore);
+          if (c && c.status === 'pending') {
+            c.status = 'approved';
+            state.pockets[c.targetPocket] += c.reward;
+            if (c.targetPocket === 'investasi') kunciSetoran(c.reward);
+            addTx({ title: `Hadiah Misi: ${c.title}`, type: 'in', pocket: c.targetPocket, amount: c.reward, note: `Masuk ke ${pocketMeta(c.targetPocket).label}` });
+            saveState();
+            renderMain();
+            showToast(`Disetujui! ${fmtRp(c.reward, true)} masuk ke ${pocketMeta(c.targetPocket).label}`);
+          }
+          return;
+        }
+
+        const rejChore = e.target.closest('[data-reject-chore]');
+        if (rejChore) {
+          const c = state.chores.find(x => x.id === rejChore.dataset.rejectChore);
+          if (c) {
+            c.status = 'todo';
+            saveState();
+            renderMain();
+            showToast('Misi dikembalikan ke status Aktif', 'warning');
+          }
+          return;
+        }
+
+        const delChore = e.target.closest('[data-delete-chore]');
+        if (delChore) {
+          state.chores = state.chores.filter(x => x.id !== delChore.dataset.deleteChore);
+          saveState();
+          renderMain();
+          showToast('Misi dihapus');
+          return;
+        }
+
+        const qRep = e.target.closest('[data-quiz-repeat]');
+        if (qRep) {
+          state.quizDone = state.quizDone.filter(id => id !== qRep.dataset.quizRepeat);
+          delete state.quizTry[qRep.dataset.quizRepeat];
+          saveState();
+          renderMain();
+          showToast('Soal bisa dijawab lagi');
+          return;
+        }
+
+        const qDel = e.target.closest('[data-quiz-delete]');
+        if (qDel) {
+          if (!confirm('Hapus soal ini?')) return;
+          state.quizzes = state.quizzes.filter(q => q.id !== qDel.dataset.quizDelete);
+          state.quizDone = state.quizDone.filter(id => id !== qDel.dataset.quizDelete);
+          saveState();
+          renderMain();
+          return;
+        }
+
+        const serah = e.target.closest('[data-tarik-serah]');
+        const batal = e.target.closest('[data-tarik-batal]');
+        if (serah || batal) {
+          if (state.role !== 'parent') return;
+          const id = serah ? serah.dataset.tarikSerah : batal.dataset.tarikBatal;
+          const t = state.tarik.find(x => x.id === id);
+          if (!t || !confirm(serah ? `Sudah memberikan ${fmtRp(t.amount, true)}?` : 'Kembalikan uang ke dompet anak?')) return;
+          state.tarik = state.tarik.filter(x => x.id !== id);
+          if (batal) {
+            state.pockets[t.dari] += t.amount;
+            addTx({ title: 'Tarik Tunai Dibatalkan', type: 'in', pocket: t.dari, amount: t.amount, note: 'Dikembalikan Ayah/Ibu' });
+          }
+          saveState();
+          renderMain();
+          showToast(serah ? 'Tarik tunai selesai' : 'Uang dikembalikan ke dompet anak');
+          return;
+        }
+
+        const txF = e.target.closest('[data-tx-filter]');
+        if (txF) {
+          txFilter = txF.dataset.txFilter;
+          renderMain();
+          return;
+        }
+
+        const qBtn = e.target.closest('[data-quiz-id]');
+        if (qBtn) {
+          const qid = qBtn.dataset.quizId;
+          const opt = parseInt(qBtn.dataset.quizOpt, 10);
+          const qObj = state.quizzes.find(x => x.id === qid);
+          if (!qObj || state.quizDone.includes(qid)) return;
+          const coba = statusKuis(qid);
+          if (coba.sampai) { renderMain(); return; }
+          if (opt === qObj.answer) {
+            delete state.quizTry[qid];
+            state.quizDone.push(qid);
+            state.pockets.tabungan += qObj.reward;
+            addTx({ title: 'Bonus Kuis Uang Cilik', type: 'in', pocket: 'tabungan', amount: qObj.reward, note: 'Jawaban benar!' });
+            saveState();
+            renderMain();
+            showToast(`Benar! Bonus ${fmtRp(qObj.reward, true)} masuk ke Uang Tabungan!`);
+          } else {
+            const salah = coba.salah + 1;
+            state.quizTry[qid] = { salah, sampai: salah >= 2 ? Date.now() + JEDA_KUIS : 0 };
+            saveState();
+            renderMain();
+            showToast(salah >= 2 ? 'Salah 2 kali. Coba lagi 24 jam lagi ya.' : 'Belum tepat. Kamu punya 1 kesempatan lagi.', 'warning');
+          }
+          return;
+        }
+      });
+
+      // Jembatan untuk sync.js. Tampilan (mode, tab) tetap milik masing-masing HP.
+      const LOKAL = ['role', 'activeTab', 'activePocket', 'hideBalance'];
+      window.DompetApp = {
+        ambil() {
+          const data = clone(state);
+          LOKAL.forEach(k => delete data[k]);
+          return data;
+        },
+        pasang(data) {
+          const tampilan = {};
+          LOKAL.forEach(k => { tampilan[k] = state[k]; });
+          state = Object.assign(clone(DEFAULT_STATE), data, tampilan);
+          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) { console.error(e); }
+          renderMain();
+        },
+        peran: () => state.role,
+        pesan: showToast
+      };
+
+      // Boot
+      window.addEventListener('error', (e) => showToast('Terjadi error: ' + e.message, 'error'));
+      try {
+        prosesTumbuh();
+        saveState();
+        renderMain();
+        document.addEventListener('visibilitychange', () => {
+          if (!document.hidden && prosesTumbuh()) { saveState(); renderMain(); }
+        });
+      } catch (e) {
+        console.error(e);
+        document.getElementById('main-content').textContent = 'Aplikasi gagal dimuat: ' + e.message;
+      }
+    })();
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="sync.js"></script>
+</body>
+</html>
